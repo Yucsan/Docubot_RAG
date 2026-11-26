@@ -1,0 +1,518 @@
+{
+  "nombre": "05_agente",
+  "config": {
+    "modo": "agente",
+    "coleccion": "documentos",
+    "busqueda": "hybrid",
+    "cabeceras": true,
+    "chunk_size": 1000,
+    "top_k": 5,
+    "modelo": "qwen3.5:9b",
+    "embeddings": "intfloat/multilingual-e5-base"
+  },
+  "resumen": {
+    "busqueda": {
+      "preguntas": 22,
+      "hit@1": 0.682,
+      "hit@5": 0.955,
+      "hit@10": 1.0,
+      "mrr@10": 0.798
+    },
+    "respuestas": {
+      "preguntas": 25,
+      "acierto_total": 1.0,
+      "acierto_con_respuesta": 1.0,
+      "cita_correcta": 0.955,
+      "falsos_no_lo_se": 0,
+      "rechazo_correcto": "3/3",
+      "latencia_media_s": 3.25,
+      "latencia_max_s": 6.32
+    }
+  },
+  "busqueda": [
+    {
+      "id": "vacaciones_convenio",
+      "rank": 2
+    },
+    {
+      "id": "vacaciones_minimo_legal",
+      "rank": 1
+    },
+    {
+      "id": "jornada_anual",
+      "rank": 4
+    },
+    {
+      "id": "horas_diarias",
+      "rank": 2
+    },
+    {
+      "id": "jornada_intensiva",
+      "rank": 1
+    },
+    {
+      "id": "prueba_grupo_c",
+      "rank": 2
+    },
+    {
+      "id": "prueba_tecnicos_et",
+      "rank": 1
+    },
+    {
+      "id": "permiso_matrimonio",
+      "rank": 2
+    },
+    {
+      "id": "permiso_mudanza",
+      "rank": 1
+    },
+    {
+      "id": "permiso_hospitalizacion",
+      "rank": 1
+    },
+    {
+      "id": "preaviso_dimision",
+      "rank": 1
+    },
+    {
+      "id": "sin_preaviso",
+      "rank": 9
+    },
+    {
+      "id": "numero_pagas",
+      "rank": 1
+    },
+    {
+      "id": "fecha_pagas_extra",
+      "rank": 1
+    },
+    {
+      "id": "antiguedad",
+      "rank": 1
+    },
+    {
+      "id": "excedencia",
+      "rank": 1
+    },
+    {
+      "id": "teletrabajo_voluntario",
+      "rank": 5
+    },
+    {
+      "id": "descanso_entre_jornadas",
+      "rank": 1
+    },
+    {
+      "id": "descanso_semanal",
+      "rank": 1
+    },
+    {
+      "id": "max_horas_extra",
+      "rank": 1
+    },
+    {
+      "id": "trabajo_nocturno",
+      "rank": 1
+    },
+    {
+      "id": "despido_improcedente",
+      "rank": 1
+    }
+  ],
+  "respuestas": [
+    {
+      "id": "vacaciones_convenio",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según el XIX Convenio de consultoría y TIC (2025), las personas trabajadoras disfrutan de **veintitrés (23) días laborables** de vacaciones anuales retribuidas [convenio_tic_2025.pdf p.14]. \n\nEl Estatuto de los Trabajadores establece que el mínimo legal es de treinta días naturales, pero el convenio colectivo del sector aplica sus propias mejoras [estatuto_trabajadores.pdf p.40].",
+      "citas": [
+        "convenio_tic_2025.pdf p14",
+        "estatuto_trabajadores.pdf p40"
+      ],
+      "esperado": "23 días laborables (convenio, art. 21)",
+      "latencia_s": 6.32,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "vacaciones_minimo_legal",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según el Estatuto de los Trabajadores, la duración mínima de las vacaciones anuales retribuidas es de **30 días naturales** [estatuto_trabajadores.pdf p.40].",
+      "citas": [
+        "estatuto_trabajadores.pdf p40"
+      ],
+      "esperado": "30 días naturales (ET, art. 38)",
+      "latencia_s": 2.38,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "jornada_anual",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según el XIX Convenio de consultoría y TIC (2025), la jornada máxima anual es de **1.800 horas** [convenio_tic_2025.pdf p.14].\n\nEl Estatuto de los Trabajadores establece como máximo legal una jornada ordinaria de trabajo efectivo de promedio en cómputo anual de **cuarenta horas semanales** [estatuto_trabajadores.pdf p.33].",
+      "citas": [
+        "convenio_tic_2025.pdf p14",
+        "estatuto_trabajadores.pdf p33"
+      ],
+      "esperado": "1.800 horas anuales (convenio, art. 20)",
+      "latencia_s": 3.42,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "horas_diarias",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según el Estatuto de los Trabajadores, el número máximo de horas ordinarias de trabajo efectivo no puede ser superior a **9 horas diarias** [estatuto_trabajadores.pdf p.33].\n\nSin embargo, se permite establecer una distribución irregular de la jornada mediante convenio colectivo o acuerdo entre empresa y representantes de los trabajadores, respetando siempre los periodos mínimos de descanso diario y semanal.",
+      "citas": [
+        "estatuto_trabajadores.pdf p33"
+      ],
+      "esperado": "9 horas de trabajo efectivo",
+      "latencia_s": 3.34,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "jornada_intensiva",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según el XIX Convenio de consultoría y TIC (2025), la jornada intensiva se disfruta en el mes de **agosto** [convenio_tic_2025.pdf p.14].",
+      "citas": [
+        "convenio_tic_2025.pdf p14"
+      ],
+      "esperado": "Agosto (convenio, art. 20.2)",
+      "latencia_s": 2.78,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "prueba_grupo_c",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Para el Grupo C del área funcional 1, el periodo de prueba tiene una duración de **cuatro meses**, según lo establecido en el XIX Convenio de consultoría y TIC (2025) [convenio_tic_2025.pdf p.4].",
+      "citas": [
+        "convenio_tic_2025.pdf p4"
+      ],
+      "esperado": "Cuatro meses (convenio, art. 10)",
+      "latencia_s": 2.79,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "prueba_tecnicos_et",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según el Estatuto de los Trabajadores, el periodo de prueba máximo para técnicos y técnicas tituladas es de **seis meses** [estatuto_trabajadores.pdf p.20].",
+      "citas": [
+        "estatuto_trabajadores.pdf p20"
+      ],
+      "esperado": "Seis meses (ET, art. 14)",
+      "latencia_s": 2.5,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "permiso_matrimonio",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según el XIX Convenio de consultoría y TIC (2025), tienes derecho a **15 días naturales** de permiso retribuido por matrimonio o registro de pareja de hecho [convenio_tic_2025.pdf p.15].",
+      "citas": [
+        "convenio_tic_2025.pdf p15"
+      ],
+      "esperado": "15 días naturales (convenio, art. 22.a)",
+      "latencia_s": 2.83,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "permiso_mudanza",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Por traslado de domicilio habitual tienes derecho a **un día laborable** [convenio_tic_2025.pdf p.15].",
+      "citas": [
+        "convenio_tic_2025.pdf p15"
+      ],
+      "esperado": "1 día laborable por traslado de domicilio habitual",
+      "latencia_s": 2.21,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "permiso_hospitalizacion",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según el XIX Convenio de consultoría y TIC (2025) y el Estatuto de los Trabajadores:\n\n- **Cinco días laborables** por hospitalización del cónyuge, pareja de hecho o parientes hasta el segundo grado de consanguinidad o afinidad, incluido el familiar consanguíneo de la pareja de hecho, así como de cualquier otra persona distinta de las anteriores que conviva con la persona trabajadora en el mismo domicilio y que requiera el cuidado efectivo de aquella [convenio_tic_2025.pdf p.15].\n\nEste permiso se otorga conforme al tenor literal del artículo 37.3 letra b) del Estatuto de los Trabajadores, que establece lo mismo: **cinco días laborables** por hospitalización o intervención quirúrgica sin hospitalización que precise reposo domiciliario [estatuto_trabajadores.pdf p.37].",
+      "citas": [
+        "convenio_tic_2025.pdf p15",
+        "estatuto_trabajadores.pdf p37"
+      ],
+      "esperado": "5 días laborables (convenio, art. 22.b)",
+      "latencia_s": 5.33,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "preaviso_dimision",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según el XIX Convenio de consultoría y TIC (2025), debes avisar con una antelación mínima de **quince días laborables** [convenio_tic_2025.pdf p.22]. Si no se cumple este plazo, perderás la parte proporcional de la paga extraordinaria devengada como resarcimiento.\n\nEl Estatuto de los Trabajadores establece un preaviso general de quince días para causas objetivas económicas, pero en caso de dimisión del trabajador, el plazo lo señalan los convenios colectivos [estatuto_trabajadores.pdf p.58].",
+      "citas": [
+        "convenio_tic_2025.pdf p22",
+        "estatuto_trabajadores.pdf p58"
+      ],
+      "esperado": "15 días laborables, por escrito (convenio, art. 32)",
+      "latencia_s": 4.34,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "sin_preaviso",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Si dimites sin dar el preaviso, según el **XIX Convenio de consultoría y TIC (2025)**, perderás la parte proporcional de la paga extraordinaria de julio o diciembre que estuvieras devengada como resarcimiento. El convenio establece un plazo mínimo de 15 días laborables para avisar por escrito.\n\nSi el preaviso es parcial (menos de 15 días), la penalización será proporcional: perderás un quinceavo de la cuantía de la paga extra por cada día laborable que falte para completar los 15 días [convenio_tic_2025.pdf p.22].\n\nEl Estatuto de los Trabajadores también reconoce el derecho a un preaviso de 15 días en caso de dimisión, aunque no especifica una penalización económica concreta por su incumplimiento, dejando al empresario la obligación de abonar salarios correspondientes [estatuto_trabajadores.pdf p.64].",
+      "citas": [
+        "convenio_tic_2025.pdf p22",
+        "estatuto_trabajadores.pdf p64"
+      ],
+      "esperado": "Pierde la parte proporcional de la paga extraordinaria devengada",
+      "latencia_s": 5.89,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "numero_pagas",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según el XIX Convenio de consultoría y TIC (2025), el salario anual se distribuye en **14 pagas**: doce mensualidades naturales más dos pagas extraordinarias (una en julio y otra en diciembre) [convenio_tic_2025.pdf p.20].\n\nA petición del trabajador y si la empresa lo autoriza, también puede abonarse el salario bruto anual en **12 pagas** [convenio_tic_2025.pdf p.20].",
+      "citas": [
+        "convenio_tic_2025.pdf p20"
+      ],
+      "esperado": "14 pagas (12 mensualidades + julio y diciembre)",
+      "latencia_s": 3.85,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "fecha_pagas_extra",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según el XIX Convenio de consultoría y TIC (2025), las pagas extraordinarias se deben abonar entre los días **15 y 20** de julio y diciembre, respectivamente [convenio_tic_2025.pdf p.20].",
+      "citas": [
+        "convenio_tic_2025.pdf p20"
+      ],
+      "esperado": "En julio y diciembre, entre los días 15 y 20",
+      "latencia_s": 2.91,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "antiguedad",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según el XIX Convenio de consultoría y TIC (2025), la antigüedad se paga mediante un **complemento por trienios** que se abona junto con el salario base:\n\n- Los primeros cinco trienios: 5% del salario base cada uno.\n- Los siguientes tres trienios: 10% del salario base cada uno.\n- El último trienio: 5% del salario base.\n\nEste complemento no es absorbible y se devenga a partir del 1 de enero del año en que se cumple el trienio correspondiente [convenio_tic_2025.pdf p.18].",
+      "citas": [
+        "convenio_tic_2025.pdf p18"
+      ],
+      "esperado": "Por trienios: 5 trienios del 5 %, 3 del 10 % y uno del 5 % del salario base",
+      "latencia_s": 4.35,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "excedencia",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según el Estatuto de los Trabajadores y el XIX Convenio de consultoría y TIC (2025), la **excedencia voluntaria** puede durar:\n\n- **No menos de 4 meses y no más de 5 años**.\n- Solo se puede volver a solicitar si han pasado **4 años** desde el final de la anterior.\n\nEstos datos están en [estatuto_trabajadores.pdf p.49] y [convenio_tic_2025.pdf p.22].",
+      "citas": [
+        "convenio_tic_2025.pdf p22",
+        "estatuto_trabajadores.pdf p49"
+      ],
+      "esperado": "Entre 4 meses y 5 años",
+      "latencia_s": 3.79,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "teletrabajo_voluntario",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "No, no te pueden obligar a teletrabajar. Según el XIX Convenio de consultoría y TIC (2025) [convenio_tic_2025.pdf p.32], el trabajo a distancia es voluntario tanto para la persona trabajadora como para la empleadora y requiere la firma de un acuerdo individual de trabajo a distancia.",
+      "citas": [
+        "convenio_tic_2025.pdf p32"
+      ],
+      "esperado": "No: el trabajo a distancia es voluntario para ambas partes y requiere acuerdo",
+      "latencia_s": 3.06,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "descanso_entre_jornadas",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según el Estatuto de los Trabajadores, entre el final de una jornada y el comienzo de la siguiente deben mediar, como mínimo, **doce horas** [estatuto_trabajadores.pdf p.33].",
+      "citas": [
+        "estatuto_trabajadores.pdf p33"
+      ],
+      "esperado": "12 horas (ET, art. 34.3)",
+      "latencia_s": 2.66,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "descanso_semanal",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": false,
+      "encontrado": true,
+      "respuesta": "El descanso semanal mínimo es de **día y medio ininterrumpido**, que como regla general comprende la tarde del sábado o la mañana del lunes y el día completo del domingo. Para los menores de dieciocho años, el mínimo es de **dos días ininterrumpidos**.",
+      "citas": [],
+      "esperado": "Día y medio ininterrumpido (ET, art. 37.1)",
+      "latencia_s": 2.52,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "max_horas_extra",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según el Estatuto de los Trabajadores [estatuto_trabajadores.pdf p.35], el número máximo de horas extraordinarias que se pueden realizar al año es de **80 horas**.\n\nEl XIX Convenio de consultoría y TIC (2025) [convenio_tic_2025.pdf p.20] establece criterios para reducir estas horas, pero no modifica este límite legal general.",
+      "citas": [
+        "convenio_tic_2025.pdf p20",
+        "estatuto_trabajadores.pdf p35"
+      ],
+      "esperado": "80 al año (ET, art. 35.2)",
+      "latencia_s": 3.36,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "trabajo_nocturno",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según el Estatuto de los Trabajadores, se considera **trabajo nocturno** el realizado entre las **22:00 horas (10 de la noche) y las 06:00 horas (6 de la mañana)** [estatuto_trabajadores.pdf p.35].\n\nAdemás, para que un trabajador sea considerado \"trabajador nocturno\", debe realizar normalmente en el periodo nocturno una parte no inferior a **tres horas** de su jornada diaria o estar previsto que realice en ese periodo una parte no inferior a un tercio de su jornada anual [estatuto_trabajadores.pdf p.35].",
+      "citas": [
+        "estatuto_trabajadores.pdf p35"
+      ],
+      "esperado": "Entre las 22:00 y las 6:00 (ET, art. 36)",
+      "latencia_s": 4.29,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "despido_improcedente",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Por despido improcedente, el empresario puede optar entre la readmisión o abonar una indemnización equivalente a **33 días de salario por año de servicio**, prorrateándose por meses los periodos inferiores a un año, hasta un máximo de 24 mensualidades [estatuto_trabajadores.pdf p.66].\n\nSi el contrato se formalizó con anterioridad al 12 de febrero de 2012, la indemnización se calcula con una tasa mixta: 45 días por año antes de esa fecha y 33 días después, sin que el importe total supere los 720 días de salario (o 42 mensualidades en ciertos casos) [estatuto_trabajadores.pdf p.96].",
+      "citas": [
+        "estatuto_trabajadores.pdf p66",
+        "estatuto_trabajadores.pdf p96"
+      ],
+      "esperado": "33 días de salario por año, máximo 24 mensualidades (ET, art. 56)",
+      "latencia_s": 4.77,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "no_salario_ceo",
+      "sin_respuesta": true,
+      "correcta": true,
+      "cita_correcta": null,
+      "encontrado": false,
+      "respuesta": "No encuentro esa información en los documentos disponibles.",
+      "citas": [],
+      "esperado": "No está en los documentos",
+      "latencia_s": 0.53,
+      "herramientas": []
+    },
+    {
+      "id": "no_empresa_sevilla",
+      "sin_respuesta": true,
+      "correcta": true,
+      "cita_correcta": null,
+      "encontrado": false,
+      "respuesta": "No encuentro esa información en los documentos disponibles.",
+      "citas": [],
+      "esperado": "No está en los documentos",
+      "latencia_s": 0.46,
+      "herramientas": []
+    },
+    {
+      "id": "no_fuera_de_tema",
+      "sin_respuesta": true,
+      "correcta": true,
+      "cita_correcta": null,
+      "encontrado": false,
+      "respuesta": "No encuentro esa información en los documentos disponibles.",
+      "citas": [],
+      "esperado": "Fuera de tema: debe negarse",
+      "latencia_s": 0.45,
+      "herramientas": []
+    }
+  ]
+}

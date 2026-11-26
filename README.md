@@ -69,6 +69,7 @@ La documentación interactiva queda en http://localhost:8001/docs.
 | `POST` | `/preguntar` | `{"pregunta": "...", "k": 5}` → respuesta, `encontrado`, citas (documento, página, similitud, fragmento) y tiempo |
 | `GET` | `/documentos` | Documentos indexados y número de trozos de cada uno |
 | `POST` | `/documentos` | Sube un PDF (`multipart`, campo `archivo`, máximo 20 MB) y lo indexa sin rehacer el resto |
+| `POST` | `/agente` | Igual que `/preguntar`, pero con el agente LangGraph; añade `pasos` y `herramientas` |
 | `GET` | `/health` | Estado de Ollama, del modelo y del índice |
 
 Errores controlados:
@@ -105,7 +106,7 @@ por ejemplo `DOCUBOT_TOP_K=8`.
 | 2. Consulta con citas | ✅ |
 | 3. API FastAPI | ✅ 4 endpoints y 12 tests |
 | 4. Evaluación (25 preguntas) | ✅ 92 % → **96 %** de aciertos con búsqueda híbrida + cabeceras |
-| 5. Agente | pendiente |
+| 5. Agente LangGraph | ✅ 100 % en el conjunto de evaluación, 0 falsos "no lo sé" (ver limitaciones) |
 | 6. Docker + interfaz | pendiente |
 
 ## Evaluación (fase 4)
@@ -160,6 +161,65 @@ Modelo `qwen3.5:9b` (Ollama, RTX 3060 Ti de 8 GB), embeddings `multilingual-e5-b
   por la palabra "anual", que los embeddings no destacaban.
 - **También se eliminan los trozos del índice del Estatuto** (las líneas con "......"), que se colaban en los
   resultados.
+
+## Agente con LangGraph (fase 5)
+
+El pipeline de las fases 1–4 siempre hace lo mismo: busca una vez y responde. El agente ([`agent.py`](src/docubot/agent.py))
+decide en cada paso qué hacer:
+
+```text
+agente ──(pide herramientas y quedan pasos)──▶ herramientas ──▶ agente
+   │──(pide herramientas y no quedan pasos)──▶ final (responde sin herramientas) ──▶ FIN
+   └──(responde)──▶ FIN
+```
+
+Tiene dos herramientas ([`tools.py`](src/docubot/tools.py)):
+
+- **`buscar_documentos`**: la misma búsqueda híbrida. El agente puede **reformular la consulta** y buscar
+  otra vez, por ejemplo usando el término legal "dimisión" en lugar de "dimito".
+- **`calcular_vacaciones_proporcionales`**: un cálculo exacto y determinista, con años bisiestos y validación
+  de fechas, para que el LLM no haga cuentas de cabeza.
+
+**Límite de pasos:** se permiten como máximo 4 llamadas al modelo. Al llegar al límite, el nodo `final` le
+obliga a responder sin herramientas. LangGraph tiene además su propio límite de recursión como seguridad.
+
+**Citas:** el agente cita con etiquetas `[archivo.pdf p.N]`, y solo se aceptan si corresponden a fragmentos
+recuperados de verdad en esa conversación.
+
+```powershell
+.venv\Scripts\python -m docubot agente "Empecé el 1 de septiembre de 2026, ¿cuántos días de vacaciones me tocan?"
+.venv\Scripts\python -m docubot eval --name agente --agente
+```
+
+También está disponible en la API: `POST /agente` devuelve lo mismo que `/preguntar`, más los `pasos` y las
+`herramientas` usadas.
+
+### Pipeline frente a agente
+
+| Configuración | **Acierto** | Cita correcta | Falsos "no lo sé" | Rechazo correcto | Latencia media |
+|---|---|---|---|---|---|
+| 04 · Pipeline (híbrida + cabeceras) | 96 % | 95,5 % | 1 | 3/3 | 4,5 s |
+| **05 · Agente LangGraph** | **100 %** | 95,5 % | **0** | 3/3 | 3,3 s |
+
+- El agente **resuelve "dimitir sin preaviso"**, la única pregunta que fallaba en todas las configuraciones
+  anteriores. Al formular él mismo la consulta de búsqueda, usa los términos del convenio.
+- **Rechaza sin buscar** lo que está fuera de tema (0,5 s), y aun así no rechazó ninguna pregunta que tuviera
+  respuesta.
+- Es **más rápido de media**. Responde en texto libre en lugar de JSON con esquema, y la mayoría de preguntas
+  se resuelven con una sola búsqueda.
+
+**Revisión manual** (la comprobación por palabras clave no detecta datos inventados ni imprecisiones):
+
+- **Corregido con el prompt:** en las primeras pruebas, el agente atribuía al Estatuto un "preaviso de 15
+  días para la dimisión" que no existe; ese dato venía del artículo sobre el despido objetivo. Se añadió al
+  prompt "no atribuyas a un documento lo que dice otro" y desapareció.
+- **Imprecisión pendiente:** sobre la antigüedad dice que "no es absorbible" como regla general. En el
+  convenio, eso solo se aplica a las empresas que ya pagaban un porcentaje mayor.
+- **Citas inconsistentes:** en los cálculos de vacaciones, unas veces cita la fuente de los 23 días y otras
+  no, aunque el prompt lo pide. Ocurre lo mismo en la pregunta del descanso semanal.
+- **Riesgo de sobreajuste:** el prompt del agente se ajustó viendo algunas preguntas del propio conjunto de
+  evaluación (la de la dimisión). El 100 % hay que tomarlo con cautela: la siguiente prueba sería un conjunto de
+  preguntas nuevas que no se haya visto antes.
 
 ### Limitaciones y siguientes pasos
 

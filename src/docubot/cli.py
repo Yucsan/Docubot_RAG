@@ -22,6 +22,10 @@ def main() -> None:
     eval_p = sub.add_parser("eval", help="Evalúa con eval/preguntas.json")
     eval_p.add_argument("--name", default="actual", help="Nombre del resultado en eval/results/")
     eval_p.add_argument("--retrieval-only", action="store_true", help="Solo la búsqueda, sin LLM (rápido)")
+    eval_p.add_argument("--agente", action="store_true", help="Responde con el agente en vez del pipeline")
+
+    agent_p = sub.add_parser("agente", help="Pregunta al agente (puede buscar varias veces y calcular)")
+    agent_p.add_argument("question")
 
     serve_p = sub.add_parser("serve", help="Arranca la API REST")
     serve_p.add_argument("--port", type=int, default=settings.api_port)
@@ -38,7 +42,17 @@ def main() -> None:
     if args.command == "eval":
         from .evaluate import run
 
-        run(args.name, args.retrieval_only)
+        run(args.name, args.retrieval_only, args.agente)
+        return
+
+    if args.command == "agente":
+        from .agent import run_agent
+
+        result = run_agent(args.question)
+        print(f"\n{result.answer}\n")
+        for c in result.citations:
+            print(f"  · {c.source}, pág. {c.page}")
+        print(f"\nHerramientas: {', '.join(result.tools_used) or 'ninguna'} · {result.steps} pasos · {result.latency_s} s")
         return
 
     if args.command == "ingest":

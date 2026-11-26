@@ -137,6 +137,38 @@ def preguntar(body: QuestionIn) -> AnswerOut:
     )
 
 
+class AgentAnswerOut(AnswerOut):
+    pasos: int
+    herramientas: list[str]
+
+
+@app.post("/agente", response_model=AgentAnswerOut, tags=["consulta"])
+def agente(body: QuestionIn) -> AgentAnswerOut:
+    """Como /preguntar, pero con un agente que puede reformular la búsqueda y usar la calculadora de vacaciones."""
+    from .agent import run_agent
+
+    try:
+        result = run_agent(body.pregunta)
+    except (httpx.HTTPError, ConnectionError) as exc:
+        log.warning("Ollama no responde: %s", exc)
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "El modelo (Ollama) no está disponible") from exc
+    except ollama.ResponseError as exc:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, f"Error del modelo: {exc.error}") from exc
+
+    return AgentAnswerOut(
+        pregunta=result.question,
+        respuesta=result.answer,
+        encontrado=result.found,
+        citas=[
+            CitationOut(documento=c.source, pagina=c.page, similitud=c.score, fragmento=c.text)
+            for c in result.citations
+        ],
+        tiempo_s=result.latency_s,
+        pasos=result.steps,
+        herramientas=result.tools_used,
+    )
+
+
 @app.get("/documentos", response_model=list[DocumentOut], tags=["documentos"])
 def documentos() -> list[DocumentOut]:
     return [DocumentOut(documento=name, trozos=n) for name, n in ingest_mod.list_documents().items()]

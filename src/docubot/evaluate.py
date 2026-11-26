@@ -56,11 +56,15 @@ def eval_retrieval(questions: list[dict], depth: int = 10) -> list[dict]:
     return rows
 
 
-def eval_answers(questions: list[dict]) -> list[dict]:
+def eval_answers(questions: list[dict], use_agent: bool = False) -> list[dict]:
+    if use_agent:
+        from .agent import run_agent as answer_fn
+    else:
+        answer_fn = ask
     rows = []
     for q in questions:
         t0 = time.perf_counter()
-        result = ask(q["pregunta"])
+        result = answer_fn(q["pregunta"])
         latency = time.perf_counter() - t0
         cited = {(c.source, c.page) for c in result.citations}
         if q.get("sin_respuesta"):
@@ -79,6 +83,7 @@ def eval_answers(questions: list[dict]) -> list[dict]:
                 "citas": sorted(f"{s} p{p}" for s, p in cited),
                 "esperado": q["esperado"],
                 "latencia_s": round(latency, 2),
+                "herramientas": getattr(result, "tools_used", None),
             }
         )
         mark = "✅" if correct else "❌"
@@ -115,9 +120,10 @@ def summarize(retrieval: list[dict], answers: list[dict] | None) -> dict:
     return summary
 
 
-def run(name: str, retrieval_only: bool = False) -> dict:
+def run(name: str, retrieval_only: bool = False, use_agent: bool = False) -> dict:
     questions = load_questions()
     config = {
+        "modo": "agente" if use_agent else "pipeline",
         "coleccion": settings.collection,
         "busqueda": settings.retrieval_mode,
         "cabeceras": settings.chunk_headers,
@@ -133,7 +139,7 @@ def run(name: str, retrieval_only: bool = False) -> dict:
     if misses:
         print(f"  Búsqueda sin página correcta en top-{settings.top_k}: {', '.join(misses)}")
 
-    answers = None if retrieval_only else eval_answers(questions)
+    answers = None if retrieval_only else eval_answers(questions, use_agent)
     summary = summarize(retrieval, answers)
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
