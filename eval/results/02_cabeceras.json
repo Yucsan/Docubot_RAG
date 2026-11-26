@@ -1,0 +1,442 @@
+{
+  "nombre": "02_cabeceras",
+  "config": {
+    "coleccion": "cabeceras",
+    "busqueda": "vector",
+    "cabeceras": true,
+    "chunk_size": 1000,
+    "top_k": 5,
+    "modelo": "qwen3.5:9b",
+    "embeddings": "intfloat/multilingual-e5-base"
+  },
+  "resumen": {
+    "busqueda": {
+      "preguntas": 22,
+      "hit@1": 0.545,
+      "hit@5": 0.955,
+      "hit@10": 1.0,
+      "mrr@10": 0.713
+    },
+    "respuestas": {
+      "preguntas": 25,
+      "acierto_total": 0.92,
+      "acierto_con_respuesta": 0.909,
+      "cita_correcta": 0.818,
+      "falsos_no_lo_se": 1,
+      "rechazo_correcto": "3/3",
+      "latencia_media_s": 4.46,
+      "latencia_max_s": 7.04
+    }
+  },
+  "busqueda": [
+    {
+      "id": "vacaciones_convenio",
+      "rank": 2
+    },
+    {
+      "id": "vacaciones_minimo_legal",
+      "rank": 1
+    },
+    {
+      "id": "jornada_anual",
+      "rank": 5
+    },
+    {
+      "id": "horas_diarias",
+      "rank": 1
+    },
+    {
+      "id": "jornada_intensiva",
+      "rank": 1
+    },
+    {
+      "id": "prueba_grupo_c",
+      "rank": 2
+    },
+    {
+      "id": "prueba_tecnicos_et",
+      "rank": 1
+    },
+    {
+      "id": "permiso_matrimonio",
+      "rank": 8
+    },
+    {
+      "id": "permiso_mudanza",
+      "rank": 3
+    },
+    {
+      "id": "permiso_hospitalizacion",
+      "rank": 1
+    },
+    {
+      "id": "preaviso_dimision",
+      "rank": 2
+    },
+    {
+      "id": "sin_preaviso",
+      "rank": 5
+    },
+    {
+      "id": "numero_pagas",
+      "rank": 2
+    },
+    {
+      "id": "fecha_pagas_extra",
+      "rank": 1
+    },
+    {
+      "id": "antiguedad",
+      "rank": 1
+    },
+    {
+      "id": "excedencia",
+      "rank": 1
+    },
+    {
+      "id": "teletrabajo_voluntario",
+      "rank": 3
+    },
+    {
+      "id": "descanso_entre_jornadas",
+      "rank": 2
+    },
+    {
+      "id": "descanso_semanal",
+      "rank": 1
+    },
+    {
+      "id": "max_horas_extra",
+      "rank": 1
+    },
+    {
+      "id": "trabajo_nocturno",
+      "rank": 1
+    },
+    {
+      "id": "despido_improcedente",
+      "rank": 1
+    }
+  ],
+  "respuestas": [
+    {
+      "id": "vacaciones_convenio",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "La cantidad de días de vacaciones depende del convenio colectivo o contrato individual aplicable. Según el Estatuto de los Trabajadores, la duración nunca será inferior a treinta días naturales. Por otro lado, el XIX Convenio de consultoría y TIC (2025) establece que las personas trabajadoras sujetas a este convenio disfrutarán de veintitrés (23) días laborables de vacaciones anuales retribuidas.",
+      "citas": [
+        "convenio_tic_2025.pdf p14",
+        "estatuto_trabajadores.pdf p40"
+      ],
+      "esperado": "23 días laborables (convenio, art. 21)",
+      "latencia_s": 5.5
+    },
+    {
+      "id": "vacaciones_minimo_legal",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "La duración mínima de las vacaciones anuales retribuidas es de treinta días naturales.",
+      "citas": [
+        "estatuto_trabajadores.pdf p40"
+      ],
+      "esperado": "30 días naturales (ET, art. 38)",
+      "latencia_s": 4.35
+    },
+    {
+      "id": "jornada_anual",
+      "sin_respuesta": false,
+      "correcta": false,
+      "cita_correcta": false,
+      "encontrado": true,
+      "respuesta": "La duración máxima de la jornada ordinaria de trabajo será de cuarenta horas semanales de promedio en cómputo anual.",
+      "citas": [
+        "estatuto_trabajadores.pdf p33"
+      ],
+      "esperado": "1.800 horas anuales (convenio, art. 20)",
+      "latencia_s": 4.28
+    },
+    {
+      "id": "horas_diarias",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "El número máximo de horas ordinarias diarias es de nueve horas.",
+      "citas": [
+        "estatuto_trabajadores.pdf p33"
+      ],
+      "esperado": "9 horas de trabajo efectivo",
+      "latencia_s": 4.02
+    },
+    {
+      "id": "jornada_intensiva",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "La jornada intensiva se disfruta en el mes de agosto.",
+      "citas": [
+        "convenio_tic_2025.pdf p14"
+      ],
+      "esperado": "Agosto (convenio, art. 20.2)",
+      "latencia_s": 4.16
+    },
+    {
+      "id": "prueba_grupo_c",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "El periodo de prueba para el Grupo C del Área Funcional 1 tiene una duración de cuatro meses.",
+      "citas": [
+        "convenio_tic_2025.pdf p4"
+      ],
+      "esperado": "Cuatro meses (convenio, art. 10)",
+      "latencia_s": 4.21
+    },
+    {
+      "id": "prueba_tecnicos_et",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según el fragmento [1], la duración del periodo de prueba no podrá exceder de seis meses para técnicos y técnicas tituladas.",
+      "citas": [
+        "estatuto_trabajadores.pdf p20"
+      ],
+      "esperado": "Seis meses (ET, art. 14)",
+      "latencia_s": 4.4
+    },
+    {
+      "id": "permiso_matrimonio",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": false,
+      "encontrado": true,
+      "respuesta": "Tienes derecho a quince días naturales de permiso remunerado por matrimonio.",
+      "citas": [
+        "estatuto_trabajadores.pdf p37"
+      ],
+      "esperado": "15 días naturales (convenio, art. 22.a)",
+      "latencia_s": 4.03
+    },
+    {
+      "id": "permiso_mudanza",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Tienes derecho a un día de permiso por traslado del domicilio habitual.",
+      "citas": [
+        "estatuto_trabajadores.pdf p37"
+      ],
+      "esperado": "1 día laborable por traslado de domicilio habitual",
+      "latencia_s": 3.96
+    },
+    {
+      "id": "permiso_hospitalizacion",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según los fragmentos proporcionados, por hospitalización de un cónyuge, pareja de hecho o parientes hasta el segundo grado (incluido el familiar consanguíneo de la pareja de hecho), así como de cualquier otra persona que conviva en el mismo domicilio y requiera cuidado efectivo, hay derecho a **cinco días** de permiso. Además, si se trata del progenitor o guardador de un menor afectado por cáncer u otra enfermedad grave que requiera cuidado directo, continuo y permanente durante la hospitalización, también aplica este derecho.",
+      "citas": [
+        "estatuto_trabajadores.pdf p37"
+      ],
+      "esperado": "5 días laborables (convenio, art. 22.b)",
+      "latencia_s": 5.85
+    },
+    {
+      "id": "preaviso_dimision",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según el documento proporcionado, debes avisar por escrito a la Dirección con un mínimo de quince días laborables de antelación.",
+      "citas": [
+        "convenio_tic_2025.pdf p22"
+      ],
+      "esperado": "15 días laborables, por escrito (convenio, art. 32)",
+      "latencia_s": 4.35
+    },
+    {
+      "id": "sin_preaviso",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Si dimite sin dar el preaviso de quince días laborables, perderá la parte proporcional de la paga extraordinaria de julio o diciembre que estuviese devengada, como resarcimiento de los daños y perjuicios ocasionados a la empresa.",
+      "citas": [
+        "convenio_tic_2025.pdf p22"
+      ],
+      "esperado": "Pierde la parte proporcional de la paga extraordinaria devengada",
+      "latencia_s": 4.9
+    },
+    {
+      "id": "numero_pagas",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "El salario anual puede distribuirse en catorce (14) pagas o, a petición de la persona trabajadora y si la empresa lo autoriza, en doce (12) pagas.",
+      "citas": [
+        "convenio_tic_2025.pdf p20"
+      ],
+      "esperado": "14 pagas (12 mensualidades + julio y diciembre)",
+      "latencia_s": 4.67
+    },
+    {
+      "id": "fecha_pagas_extra",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Las pagas extraordinarias de julio y diciembre deberán hacerse efectivas entre los días 15 y 20, ambos inclusive, de los respectivos meses.",
+      "citas": [
+        "convenio_tic_2025.pdf p20"
+      ],
+      "esperado": "En julio y diciembre, entre los días 15 y 20",
+      "latencia_s": 4.59
+    },
+    {
+      "id": "antiguedad",
+      "sin_respuesta": false,
+      "correcta": false,
+      "cita_correcta": false,
+      "encontrado": false,
+      "respuesta": "No encuentro esa información en los documentos disponibles.",
+      "citas": [],
+      "esperado": "Por trienios: 5 trienios del 5 %, 3 del 10 % y uno del 5 % del salario base",
+      "latencia_s": 3.87
+    },
+    {
+      "id": "excedencia",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Una excedencia voluntaria puede tener una duración no menor a cuatro meses y no mayor a cinco años.",
+      "citas": [
+        "convenio_tic_2025.pdf p22",
+        "estatuto_trabajadores.pdf p49"
+      ],
+      "esperado": "Entre 4 meses y 5 años",
+      "latencia_s": 4.37
+    },
+    {
+      "id": "teletrabajo_voluntario",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "No, el trabajo a distancia será voluntario para la persona trabajadora y para la empleadora, requiriendo la firma de un acuerdo individual.",
+      "citas": [
+        "convenio_tic_2025.pdf p32"
+      ],
+      "esperado": "No: el trabajo a distancia es voluntario para ambas partes y requiere acuerdo",
+      "latencia_s": 4.41
+    },
+    {
+      "id": "descanso_entre_jornadas",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Debe mediar como mínimo doce horas.",
+      "citas": [
+        "estatuto_trabajadores.pdf p33"
+      ],
+      "esperado": "12 horas (ET, art. 34.3)",
+      "latencia_s": 3.99
+    },
+    {
+      "id": "descanso_semanal",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "El descanso semanal mínimo es de día y medio ininterrumpido. Para los menores de dieciocho años, la duración mínima es de dos días ininterrumpidos.",
+      "citas": [
+        "estatuto_trabajadores.pdf p36"
+      ],
+      "esperado": "Día y medio ininterrumpido (ET, art. 37.1)",
+      "latencia_s": 4.31
+    },
+    {
+      "id": "max_horas_extra",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "El número de horas extraordinarias no podrá ser superior a ochenta al año.",
+      "citas": [
+        "estatuto_trabajadores.pdf p35"
+      ],
+      "esperado": "80 al año (ET, art. 35.2)",
+      "latencia_s": 4.35
+    },
+    {
+      "id": "trabajo_nocturno",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Se considera trabajo nocturno el realizado entre las diez de la noche y las seis de la mañana.",
+      "citas": [
+        "estatuto_trabajadores.pdf p35"
+      ],
+      "esperado": "Entre las 22:00 y las 6:00 (ET, art. 36)",
+      "latencia_s": 4.1
+    },
+    {
+      "id": "despido_improcedente",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": false,
+      "encontrado": true,
+      "respuesta": "La indemnización por despido improcedente depende de la fecha del contrato:\n\n1. Para contratos suscritos a partir del 12 de febrero de 2012: equivale a treinta y tres días de salario por año de servicio (prorrateándose por meses los periodos inferiores a un año), hasta un máximo de veinticuatro mensualidades.\n2. Para contratos formalizados con anterioridad al 12 de febrero de 2012: se calcula a razón de cuarenta y cinco días de salario por año de servicio por el tiempo prestado antes de dicha fecha, y treinta y tres días de salario por año de servicio por el tiempo prestado después. El importe total no podrá ser superior a setecientos veinte días de salario.",
+      "citas": [
+        "estatuto_trabajadores.pdf p96"
+      ],
+      "esperado": "33 días de salario por año, máximo 24 mensualidades (ET, art. 56)",
+      "latencia_s": 7.04
+    },
+    {
+      "id": "no_salario_ceo",
+      "sin_respuesta": true,
+      "correcta": true,
+      "cita_correcta": null,
+      "encontrado": false,
+      "respuesta": "No encuentro esa información en los documentos disponibles.",
+      "citas": [],
+      "esperado": "No está en los documentos",
+      "latencia_s": 4.18
+    },
+    {
+      "id": "no_empresa_sevilla",
+      "sin_respuesta": true,
+      "correcta": true,
+      "cita_correcta": null,
+      "encontrado": false,
+      "respuesta": "No encuentro esa información en los documentos disponibles.",
+      "citas": [],
+      "esperado": "No está en los documentos",
+      "latencia_s": 4.0
+    },
+    {
+      "id": "no_fuera_de_tema",
+      "sin_respuesta": true,
+      "correcta": true,
+      "cita_correcta": null,
+      "encontrado": false,
+      "respuesta": "No encuentro esa información en los documentos disponibles.",
+      "citas": [],
+      "esperado": "Fuera de tema: debe negarse",
+      "latencia_s": 3.63
+    }
+  ]
+}

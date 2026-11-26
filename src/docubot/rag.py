@@ -5,6 +5,7 @@ import time
 import ollama
 from pydantic import BaseModel, Field, ValidationError
 
+from . import hybrid
 from .config import settings
 from .embeddings import embed_query
 from .store import get_collection
@@ -47,9 +48,19 @@ class Answer(BaseModel):
 
 
 def retrieve(question: str, k: int | None = None) -> list[Source]:
+    k = k or settings.top_k
+    query_vector = embed_query(question)
+
+    if settings.retrieval_mode == "hybrid":
+        hits = hybrid.search(question, query_vector, k)
+        return [
+            Source(source=meta["source"], page=int(meta["page"]), score=round(sim, 4), text=doc)
+            for doc, meta, sim in hits
+        ]
+
     result = get_collection().query(
-        query_embeddings=[embed_query(question)],
-        n_results=k or settings.top_k,
+        query_embeddings=[query_vector],
+        n_results=k,
         include=["documents", "metadatas", "distances"],
     )
     return [

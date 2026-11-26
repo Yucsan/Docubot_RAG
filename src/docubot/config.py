@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -13,6 +14,10 @@ class Settings(BaseSettings):
     pdf_dir: Path = ROOT / "data" / "pdfs"
     chroma_dir: Path = ROOT / "data" / "chroma"
     collection: str = "documentos"
+    doc_titles: dict[str, str] = {
+        "convenio_tic_2025.pdf": "XIX Convenio de consultoría y TIC (2025)",
+        "estatuto_trabajadores.pdf": "Estatuto de los Trabajadores",
+    }
 
     # Embeddings multilingües; corren en CPU para dejar la GPU al LLM.
     embedding_model: str = "intfloat/multilingual-e5-base"
@@ -20,7 +25,12 @@ class Settings(BaseSettings):
 
     chunk_size: int = 1000  # caracteres
     chunk_overlap: int = 150
+    # Antepone a cada trozo "[documento · Artículo N. Título]" antes de calcular el embedding.
+    # Valores elegidos con la evaluación de eval/results (ver README).
+    chunk_headers: bool = True
     top_k: int = 5
+    # "vector": solo similitud semántica; "hybrid": vectores + BM25 (palabras clave) fusionados con RRF.
+    retrieval_mode: Literal["vector", "hybrid"] = "hybrid"
 
     llm_model: str = "qwen3.5:9b"
     ollama_host: str = "http://localhost:11434"

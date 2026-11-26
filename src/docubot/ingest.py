@@ -40,26 +40,69 @@ def clean_text(text: str) -> str:
     return text.strip()
 
 
+# "Artículo 20. Jornada laboral." (el BOE a veces separa con un espacio largo U+2003)
+_ARTICLE = re.compile(r"^(Art[íi]culo\s+\d+(?:\s+bis)?\.\s*[^\n]{0,90})", re.M)
+_TOC_LEADER = re.compile(r"\.{6,}")
+
+
+def _is_table_of_contents(text: str) -> bool:
+    return len(_TOC_LEADER.findall(text)) >= 2
+
+
+def _article_title(line: str) -> str:
+    # Nos quedamos con "Artículo N. Título." y descartamos lo que siga en la misma línea.
+    m = re.match(r"(Art[íi]culo\s+\d+(?:\s+bis)?\.\s*[^.]{0,80}\.?)", line)
+    return re.sub(r"\s+", " ", (m.group(1) if m else line)).strip()
+
+
 def load_chunks(pdf_path: Path) -> list[Chunk]:
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=settings.chunk_size,
         chunk_overlap=settings.chunk_overlap,
         separators=["\n\n", "\n", ". ", " ", ""],
     )
+    doc_title = settings.doc_titles.get(pdf_path.name, pdf_path.stem)
     chunks: list[Chunk] = []
+    current_article = ""  # el artículo vigente se arrastra de una página a la siguiente
     reader = PdfReader(pdf_path)
     for page_number, page in enumerate(reader.pages, start=1):
         text = clean_text(page.extract_text() or "")
         if len(text) < 50:  # páginas vacías o solo con cabecera
             continue
+
+        headings = [
+            (m.start(), _article_title(m.group(1)))
+            for m in _ARTICLE.finditer(text)
+            if not _TOC_LEADER.search(m.group(1))  # líneas del índice: "Artículo 31. ......... 30"
+        ]
+        cursor = 0
         for i, piece in enumerate(splitter.split_text(text)):
-            chunks.append(
-                Chunk(id=f"{pdf_path.stem}:p{page_number}:c{i}", text=piece, source=pdf_path.name, page=page_number)
-            )
+            pos = text.find(piece[:60], cursor)
+            pos = cursor if pos < 0 else pos
+            cursor = pos
+
+            if settings.chunk_headers and _is_table_of_contents(piece):
+                continue
+
+            # Artículo en curso al empezar el trozo + los que empiezan dentro de él.
+            article = next((h for p, h in reversed(headings) if p <= pos), current_article)
+            inside = [h for p, h in headings if pos < p < pos + len(piece)]
+            titles = list(dict.fromkeys(([article] if article else []) + inside))
+            body = piece
+            if settings.chunk_headers:
+                header = " · ".join([doc_title, " | ".join(titles)]) if titles else doc_title
+                body = f"[{header}]\n{piece}"
+            chunks.append(Chunk(id=f"{pdf_path.stem}:p{page_number}:c{i}", text=body, source=pdf_path.name, page=page_number))
+
+        if headings:
+            current_article = headings[-1][1]
     return chunks
 
 
 def _store(collection: Collection, chunks: list[Chunk]) -> None:
+    from . import hybrid
+
+    hybrid.invalidate()  # el índice BM25 en memoria debe reconstruirse
     if not chunks:
         return
     vectors = embed_passages([c.text for c in chunks])

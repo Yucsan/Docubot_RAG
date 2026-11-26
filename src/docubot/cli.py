@@ -19,6 +19,10 @@ def main() -> None:
     ask_p.add_argument("-k", type=int, default=None, help="Número de trozos a recuperar")
     ask_p.add_argument("--debug", action="store_true", help="Muestra los trozos recuperados")
 
+    eval_p = sub.add_parser("eval", help="Evalúa con eval/preguntas.json")
+    eval_p.add_argument("--name", default="actual", help="Nombre del resultado en eval/results/")
+    eval_p.add_argument("--retrieval-only", action="store_true", help="Solo la búsqueda, sin LLM (rápido)")
+
     serve_p = sub.add_parser("serve", help="Arranca la API REST")
     serve_p.add_argument("--port", type=int, default=settings.api_port)
     serve_p.add_argument("--reload", action="store_true", help="Recarga al cambiar el código")
@@ -29,6 +33,12 @@ def main() -> None:
         import uvicorn
 
         uvicorn.run("docubot.api:app", host=settings.api_host, port=args.port, reload=args.reload)
+        return
+
+    if args.command == "eval":
+        from .evaluate import run
+
+        run(args.name, args.retrieval_only)
         return
 
     if args.command == "ingest":
