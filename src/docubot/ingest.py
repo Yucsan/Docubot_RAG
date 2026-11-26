@@ -152,3 +152,24 @@ def list_documents() -> dict[str, int]:
     for meta in metadatas:
         counts[meta["source"]] = counts.get(meta["source"], 0) + 1
     return dict(sorted(counts.items()))
+
+
+def suspicious_chunks(source: str) -> int:
+    """Trozos de un documento que contienen posibles órdenes al modelo (se excluyen de las respuestas)."""
+    from .guard import is_suspicious_fragment
+
+    docs = get_collection().get(where={"source": source}, include=["documents"])["documents"]
+    return sum(is_suspicious_fragment(d) for d in docs)
+
+
+def delete_document(source: str) -> int:
+    """Quita un documento del índice y su PDF de la carpeta. Devuelve los trozos borrados."""
+    from . import hybrid
+
+    collection = get_collection()
+    n = len(collection.get(where={"source": source}, include=[])["ids"])
+    if n:
+        collection.delete(where={"source": source})
+        hybrid.invalidate()
+    (settings.pdf_dir / source).unlink(missing_ok=True)
+    return n

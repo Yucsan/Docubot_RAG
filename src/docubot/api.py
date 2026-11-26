@@ -70,16 +70,21 @@ class AnswerOut(BaseModel):
     encontrado: bool
     citas: list[CitationOut]
     tiempo_s: float
+    bloqueada: bool = Field(default=False, description="Rechazada por parecer una inyección de prompt")
 
 
 class DocumentOut(BaseModel):
     documento: str
     trozos: int
+    base: bool = Field(default=False, description="Documento base del proyecto: no se puede borrar desde la API")
 
 
 class UploadOut(BaseModel):
     documento: str
     trozos: int
+    trozos_sospechosos: int = Field(
+        default=0, description="Trozos con posibles órdenes al modelo; se excluyen de las respuestas"
+    )
 
 
 class HealthOut(BaseModel):
@@ -134,6 +139,7 @@ def preguntar(body: QuestionIn) -> AnswerOut:
             for c in result.citations
         ],
         tiempo_s=result.latency_s,
+        bloqueada=result.blocked,
     )
 
 
@@ -164,6 +170,7 @@ def agente(body: QuestionIn) -> AgentAnswerOut:
             for c in result.citations
         ],
         tiempo_s=result.latency_s,
+        bloqueada=result.blocked,
         pasos=result.steps,
         herramientas=result.tools_used,
     )
@@ -171,7 +178,10 @@ def agente(body: QuestionIn) -> AgentAnswerOut:
 
 @app.get("/documentos", response_model=list[DocumentOut], tags=["documentos"])
 def documentos() -> list[DocumentOut]:
-    return [DocumentOut(documento=name, trozos=n) for name, n in ingest_mod.list_documents().items()]
+    return [
+        DocumentOut(documento=name, trozos=n, base=name in settings.doc_titles)
+        for name, n in ingest_mod.list_documents().items()
+    ]
 
 
 def safe_filename(name: str | None) -> str:
@@ -195,6 +205,8 @@ def subir_documento(archivo: UploadFile) -> UploadOut:
         raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "El archivo no es un PDF válido")
 
     name = safe_filename(archivo.filename)
+    if name in settings.doc_titles:
+        raise HTTPException(status.HTTP_409_CONFLICT, f"{name} es un documento base y no se puede reemplazar")
     path = settings.pdf_dir / name
     settings.pdf_dir.mkdir(parents=True, exist_ok=True)
     path.write_bytes(data)
@@ -210,4 +222,19 @@ def subir_documento(archivo: UploadFile) -> UploadOut:
         log.exception("Fallo al indexar %s", name)
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "No se pudo leer el PDF") from exc
 
-    return UploadOut(documento=name, trozos=chunks)
+    suspicious = ingest_mod.suspicious_chunks(name)
+    if suspicious:
+        log.warning("%s: %d trozos con posibles inyecciones de prompt", name, suspicious)
+    return UploadOut(documento=name, trozos=chunks, trozos_sospechosos=suspicious)
+
+
+@app.delete("/documentos/{nombre}", status_code=status.HTTP_204_NO_CONTENT, tags=["documentos"])
+def borrar_documento(nombre: str) -> None:
+    if nombre != safe_filename(nombre):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Nombre de archivo no válido")
+    if nombre in settings.doc_titles:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Los documentos base no se pueden borrar")
+    with _index_lock:
+        deleted = ingest_mod.delete_document(nombre)
+    if not deleted:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Documento no encontrado")

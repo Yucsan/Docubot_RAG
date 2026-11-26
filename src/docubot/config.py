@@ -38,6 +38,9 @@ class Settings(BaseSettings):
     num_ctx: int = 8192
     temperature: float = 0.0
 
+    # Defensas contra inyección de prompts (ver guard.py). Desactivable solo para medir su efecto.
+    guard_enabled: bool = True
+
     api_host: str = "127.0.0.1"
     api_port: int = 8001
 

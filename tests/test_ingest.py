@@ -23,6 +23,6 @@ def test_build_prompt_numbers_fragments_with_source_and_page():
         Source(source="b.pdf", page=7, score=0.8, text="dos"),
     ]
     prompt = build_prompt("¿pregunta?", sources)
-    assert "[1] (a.pdf, página 3)" in prompt
-    assert "[2] (b.pdf, página 7)" in prompt
+    assert '<fragmento n=1 documento="a.pdf" pagina=3>' in prompt
+    assert '<fragmento n=2 documento="b.pdf" pagina=7>' in prompt
     assert prompt.endswith("Pregunta: ¿pregunta?")

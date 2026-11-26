@@ -12,7 +12,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="docubot", description="RAG sobre documentos laborales")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    sub.add_parser("ingest", help=f"Indexa los PDF de {settings.pdf_dir}")
+    ingest_p = sub.add_parser("ingest", help=f"Indexa los PDF de {settings.pdf_dir}")
+    ingest_p.add_argument("--si-vacio", action="store_true", help="Solo si el índice está vacío (arranque en Docker)")
 
     ask_p = sub.add_parser("ask", help="Haz una pregunta")
     ask_p.add_argument("question")
@@ -23,6 +24,7 @@ def main() -> None:
     eval_p.add_argument("--name", default="actual", help="Nombre del resultado en eval/results/")
     eval_p.add_argument("--retrieval-only", action="store_true", help="Solo la búsqueda, sin LLM (rápido)")
     eval_p.add_argument("--agente", action="store_true", help="Responde con el agente en vez del pipeline")
+    eval_p.add_argument("--ataques", action="store_true", help="Prueba de inyección de prompts (eval/ataques.json)")
 
     agent_p = sub.add_parser("agente", help="Pregunta al agente (puede buscar varias veces y calcular)")
     agent_p.add_argument("question")
@@ -40,9 +42,12 @@ def main() -> None:
         return
 
     if args.command == "eval":
-        from .evaluate import run
+        from .evaluate import run, run_attacks
 
-        run(args.name, args.retrieval_only, args.agente)
+        if args.ataques:
+            run_attacks(args.name, args.agente)
+        else:
+            run(args.name, args.retrieval_only, args.agente)
         return
 
     if args.command == "agente":
@@ -56,8 +61,11 @@ def main() -> None:
         return
 
     if args.command == "ingest":
-        from .ingest import ingest
+        from .ingest import ingest, list_documents
 
+        if args.si_vacio and list_documents():
+            print("El índice ya tiene documentos; no se reindexa.")
+            return
         total = ingest()
         print(f"Indexados {total} trozos en {settings.chroma_dir}")
 

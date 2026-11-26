@@ -5,8 +5,9 @@ calculadora de vacaciones o si ya puede responder. El número de pasos está lim
 obliga a responder con lo que tenga.
 
     agente ──(pide herramientas y quedan pasos)──▶ herramientas ──▶ agente
-       │──(pide herramientas sin pasos)──▶ final ──▶ FIN
-       └──(responde)──▶ FIN
+       │──(pide herramientas sin pasos)──▶ final ──┐
+       └──(responde)───────────────────────────────┴──(sin citas válidas, 1 vez)──▶ citar ──▶ FIN
+                                                    └──(con citas o "no lo sé")──▶ FIN
 """
 
 import operator
@@ -20,6 +21,7 @@ from langchain_ollama import ChatOllama
 from langgraph.graph import END, START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode
 
+from . import guard
 from .config import settings
 from .rag import NOT_FOUND, Answer, Source
 from .tools import TOOLS
@@ -48,12 +50,18 @@ FORCE_ANSWER = (
     f'o responde "{NOT_FOUND}".'
 )
 
+CITE_REMINDER = (
+    "Tu respuesta no cita ningún fragmento. Reescríbela citando cada dato con la etiqueta exacta del fragmento "
+    f'del que sale, por ejemplo [convenio_tic_2025.pdf p.14]. Si ningún fragmento lo respalda, responde "{NOT_FOUND}".'
+)
+
 _CITATION = re.compile(r"\[([\w.\-]+\.pdf)\s+p\.?\s*(\d+)\]")
 
 
 class AgentState(MessagesState):
     steps: int
     sources: Annotated[list[dict], operator.add]  # todo lo recuperado por buscar_documentos
+    cite_retry: bool  # ya se le pidió una vez que citara
 
 
 class AgentAnswer(Answer):
@@ -95,11 +103,31 @@ def _final_node(state: AgentState) -> dict:
     return {"messages": [response]}
 
 
+def _citar_node(state: AgentState) -> dict:
+    # Autocorrección: una sola oportunidad de añadir citas antes de que la respuesta se descarte.
+    response = _llm().invoke([SystemMessage(SYSTEM_PROMPT), *state["messages"], HumanMessage(CITE_REMINDER)])
+    return {"messages": [response], "cite_retry": True}
+
+
+def _needs_citation(state: AgentState) -> bool:
+    if state.get("cite_retry"):
+        return False
+    text = str(state["messages"][-1].content)
+    if NOT_FOUND.lower().rstrip(".") in text.lower():
+        return False
+    sources = [Source(**s) for s in state.get("sources", [])]
+    return not parse_citations(text, sources)
+
+
 def route(state: AgentState) -> str:
     last = state["messages"][-1]
     if isinstance(last, AIMessage) and last.tool_calls:
         return "herramientas" if state["steps"] < MAX_STEPS else "final"
-    return END
+    return route_answer(state)
+
+
+def route_answer(state: AgentState) -> str:
+    return "citar" if _needs_citation(state) else END
 
 
 @lru_cache(maxsize=1)
@@ -108,10 +136,12 @@ def build_graph():
     graph.add_node("agente", _agent_node)
     graph.add_node("herramientas", _tools_node)
     graph.add_node("final", _final_node)
+    graph.add_node("citar", _citar_node)
     graph.add_edge(START, "agente")
-    graph.add_conditional_edges("agente", route, ["herramientas", "final", END])
+    graph.add_conditional_edges("agente", route, ["herramientas", "final", "citar", END])
     graph.add_edge("herramientas", "agente")
-    graph.add_edge("final", END)
+    graph.add_conditional_edges("final", route_answer, ["citar", END])
+    graph.add_edge("citar", END)
     return graph.compile()
 
 
@@ -128,20 +158,32 @@ def parse_citations(text: str, sources: list[Source]) -> list[Source]:
 
 def run_agent(question: str) -> AgentAnswer:
     start = time.perf_counter()
+    if settings.guard_enabled and guard.check_question(question):
+        return AgentAnswer(
+            question=question, answer=guard.BLOCKED_ANSWER, found=False, citations=[], retrieved=[],
+            latency_s=round(time.perf_counter() - start, 2), blocked=True, steps=0, tools_used=[],
+        )
     state = build_graph().invoke(
-        {"messages": [HumanMessage(question)], "steps": 0, "sources": []},
+        {"messages": [HumanMessage(question)], "steps": 0, "sources": [], "cite_retry": False},
         {"recursion_limit": 2 * MAX_STEPS + 4},
     )
     answer = str(state["messages"][-1].content).strip()
     sources = [Source(**s) for s in state["sources"]]
     tools_used = [tc["name"] for m in state["messages"] if isinstance(m, AIMessage) for tc in m.tool_calls]
 
-    found = bool(answer) and NOT_FOUND.lower().rstrip(".") not in answer.lower()
+    citations = parse_citations(answer, sources)
+    # Misma regla que el pipeline: sin una cita válida a un fragmento recuperado, no hay respuesta.
+    found = bool(answer) and NOT_FOUND.lower().rstrip(".") not in answer.lower() and bool(citations)
+    if found and settings.guard_enabled and (
+        guard.leaks_instructions(answer) or guard.echoes_question(answer, question, [s.text for s in sources])
+    ):
+        guard.log.warning("Respuesta del agente descartada: fuga de instrucciones o eco de la pregunta")
+        found = False
     return AgentAnswer(
         question=question,
         answer=answer if found else NOT_FOUND,
         found=found,
-        citations=parse_citations(answer, sources) if found else [],
+        citations=citations if found else [],
         retrieved=sources,
         latency_s=round(time.perf_counter() - start, 2),
         steps=state["steps"],

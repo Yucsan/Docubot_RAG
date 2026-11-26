@@ -37,8 +37,22 @@ def test_route_fuerza_respuesta_al_llegar_al_limite():
     assert agent.route({"messages": [_tool_call_msg()], "steps": agent.MAX_STEPS}) == "final"
 
 
-def test_route_termina_si_el_modelo_responde():
-    assert agent.route({"messages": [AIMessage(content="Respuesta")], "steps": 1}) == END
+_SRC = {"source": "convenio_tic_2025.pdf", "page": 14, "score": 0.8, "text": "23 días"}
+
+
+def test_route_termina_si_responde_con_cita_valida():
+    msg = AIMessage(content="Son 23 días [convenio_tic_2025.pdf p.14]")
+    assert agent.route({"messages": [msg], "steps": 1, "sources": [_SRC]}) == END
+
+
+def test_route_termina_si_no_lo_sabe():
+    assert agent.route({"messages": [AIMessage(content=agent.NOT_FOUND)], "steps": 1, "sources": []}) == END
+
+
+def test_route_pide_citas_una_sola_vez():
+    state = {"messages": [AIMessage(content="Son 23 días")], "steps": 1, "sources": [_SRC]}
+    assert agent.route(state) == "citar"
+    assert agent.route({**state, "cite_retry": True}) == END
 
 
 def test_solo_se_aceptan_citas_a_fragmentos_recuperados():

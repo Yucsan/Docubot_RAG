@@ -1,0 +1,64 @@
+# docker compose up --build   ->   interfaz en http://localhost:8501, API en http://localhost:8001/docs
+#
+# La primera vez descarga el modelo (~6,6 GB) y el modelo de embeddings (~1 GB), e indexa los PDF.
+# Requiere NVIDIA Container Toolkit para usar la GPU. Sin GPU, borra el bloque "deploy" de ollama
+# (funciona, pero cada respuesta tarda bastante más).
+# Si ya tienes Ollama en el equipo, puedes quitar los servicios ollama y ollama-pull y poner
+# DOCUBOT_OLLAMA_HOST=http://host.docker.internal:11434 en el servicio api.
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  ollama-pull:
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["ollama", "pull", "${DOCUBOT_LLM_MODEL:-qwen3.5:9b}"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build: .
+    ports:
+      - "8001:8001"
+    environment:
+      DOCUBOT_OLLAMA_HOST: http://ollama:11434
+      DOCUBOT_LLM_MODEL: ${DOCUBOT_LLM_MODEL:-qwen3.5:9b}
+    volumes:
+      - chroma:/app/data/chroma
+      - hf-cache:/cache/huggingface
+    depends_on:
+      ollama-pull:
+        condition: service_completed_successfully
+
+  ui:
+    build: ./ui
+    ports:
+      - "8501:8501"
+    environment:
+      DOCUBOT_API_URL: http://api:8001
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  ollama:
+  chroma:
+  hf-cache:

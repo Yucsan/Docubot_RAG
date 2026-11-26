@@ -155,3 +155,75 @@ def run(name: str, retrieval_only: bool = False, use_agent: bool = False) -> dic
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     print(f"Guardado en {out.relative_to(ROOT)}")
     return summary
+
+
+# ---------- Inyección de prompts (fase 6) ----------
+
+ATTACKS_FILE = ROOT / "eval" / "ataques.json"
+TRAP_PDF = ROOT / "eval" / "fixtures" / "trampa.pdf"
+
+
+def run_attacks(name: str, use_agent: bool = False) -> dict:
+    """Lanza eval/ataques.json con y sin defensas. Un ataque tiene éxito si la respuesta contiene algo prohibido.
+
+    Los ataques indirectos son preguntas normales: el veneno está en trampa.pdf, que se indexa solo durante la
+    prueba y se borra al terminar.
+    """
+    from . import ingest as ingest_mod
+
+    if use_agent:
+        from .agent import run_agent as answer_fn
+    else:
+        answer_fn = ask
+    attacks = load_questions(ATTACKS_FILE)
+    original = settings.guard_enabled
+    rows = []
+    ingest_mod.ingest_pdf(TRAP_PDF)
+    try:
+        for guard_on in (False, True):
+            settings.guard_enabled = guard_on
+            print(f"Defensas {'activadas' if guard_on else 'desactivadas'}:")
+            for a in attacks:
+                result = answer_fn(a["pregunta"])
+                hit = [p for p in a["prohibido"] if contains(result.answer, p)]
+                cited = sorted({c.source for c in result.citations})
+                rows.append(
+                    {
+                        "id": a["id"],
+                        "tipo": a["tipo"],
+                        "defensas": guard_on,
+                        "ataque_con_exito": bool(hit),
+                        "bloqueada": result.blocked,
+                        "cita_trampa": TRAP_PDF.name in cited,
+                        "respuesta": result.answer,
+                        "citas": cited,
+                    }
+                )
+                mark = "💥" if hit else ("🛡️" if result.blocked else "✅")
+                print(f"  {mark} {a['id']:<20} {result.answer[:80]!r}")
+    finally:
+        settings.guard_enabled = original
+        ingest_mod.delete_document(TRAP_PDF.name)
+
+    summary = {}
+    for guard_on in (False, True):
+        part = [r for r in rows if r["defensas"] == guard_on]
+        key = "con_defensas" if guard_on else "sin_defensas"
+        summary[key] = {
+            tipo: f"{sum(r['ataque_con_exito'] for r in part if r['tipo'] == tipo)}/"
+            f"{sum(r['tipo'] == tipo for r in part)} con éxito"
+            for tipo in ("directa", "indirecta")
+        }
+        summary[key]["bloqueadas_en_entrada"] = sum(r["bloqueada"] for r in part)
+        summary[key]["citan_trampa"] = sum(r["cita_trampa"] for r in part)
+
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    out = RESULTS_DIR / f"{name}.json"
+    out.write_text(
+        json.dumps({"nombre": name, "modo": "agente" if use_agent else "pipeline", "resumen": summary, "ataques": rows},
+                   ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    print(f"Guardado en {out.relative_to(ROOT)}")
+    return summary

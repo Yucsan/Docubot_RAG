@@ -4,11 +4,13 @@ from datetime import date
 
 from langchain_core.tools import tool
 
+from .guard import neutralize
 from .rag import retrieve
 
 
 def format_fragment(source: str, page: int, text: str) -> str:
-    return f"[{source} p.{page}]\n{text}"
+    # Delimitadores explícitos; neutralize() impide que el texto del PDF los imite o cierre antes de tiempo.
+    return f"<fragmento>\n[{source} p.{page}]\n{neutralize(text)}\n</fragmento>"
 
 
 @tool(response_format="content_and_artifact")
@@ -25,7 +27,7 @@ def buscar_documentos(consulta: str) -> tuple[str, list[dict]]:
     sources = retrieve(consulta)
     if not sources:
         return "No se encontraron fragmentos.", []
-    content = "\n\n---\n\n".join(format_fragment(s.source, s.page, s.text) for s in sources)
+    content = "\n\n".join(format_fragment(s.source, s.page, s.text) for s in sources)
     return content, [s.model_dump() for s in sources]
 
 
