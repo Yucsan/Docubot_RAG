@@ -28,5 +28,8 @@ class Settings(BaseSettings):
     num_ctx: int = 8192
     temperature: float = 0.0
 
+    api_host: str = "127.0.0.1"
+    api_port: int = 8001
+
 
 settings = Settings()

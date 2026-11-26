@@ -52,6 +52,46 @@ Para hacer una pregunta (`--debug` muestra los trozos recuperados):
 .venv\Scripts\python -m docubot ask "¿Cuántos días de vacaciones corresponden?" --debug
 ```
 
+### API REST
+
+Para arrancar la API:
+
+```powershell
+.venv\Scripts\python -m docubot serve
+```
+
+La documentación interactiva queda en http://localhost:8001/docs.
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| `POST` | `/preguntar` | `{"pregunta": "...", "k": 5}` → respuesta, `encontrado`, citas (documento, página, similitud, fragmento) y tiempo |
+| `GET` | `/documentos` | Documentos indexados y número de trozos de cada uno |
+| `POST` | `/documentos` | Sube un PDF (`multipart`, campo `archivo`, máximo 20 MB) y lo indexa sin rehacer el resto |
+| `GET` | `/health` | Estado de Ollama, del modelo y del índice |
+
+Errores controlados:
+
+- `422`: pregunta vacía, o PDF sin texto (escaneado).
+- `415`: el archivo no es un PDF.
+- `413`: el PDF es demasiado grande.
+- `503`: Ollama está caído.
+
+Los nombres de archivo se sanean para evitar rutas del tipo `../`.
+
+Ejemplo:
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://localhost:8001/preguntar -ContentType "application/json; charset=utf-8" -Body '{"pregunta":"¿Cuántos días de permiso hay por matrimonio?"}'
+```
+
+### Tests
+
+```powershell
+.venv\Scripts\python -m pytest
+```
+
+Los tests de la API sustituyen Ollama y Chroma, así que funcionan sin GPU ni índice.
+
 La configuración está en `src/docubot/config.py` y se puede cambiar con variables de entorno `DOCUBOT_*`,
 por ejemplo `DOCUBOT_TOP_K=8`.
 
@@ -61,7 +101,7 @@ por ejemplo `DOCUBOT_TOP_K=8`.
 |---|---|
 | 1. Ingesta | ✅ 778 trozos de 2 PDF |
 | 2. Consulta con citas | ✅ |
-| 3. API FastAPI | pendiente |
+| 3. API FastAPI | ✅ 4 endpoints y 12 tests |
 | 4. Evaluación (20 preguntas) | pendiente |
 | 5. Agente | pendiente |
 | 6. Docker + interfaz | pendiente |

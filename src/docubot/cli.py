@@ -19,7 +19,17 @@ def main() -> None:
     ask_p.add_argument("-k", type=int, default=None, help="Número de trozos a recuperar")
     ask_p.add_argument("--debug", action="store_true", help="Muestra los trozos recuperados")
 
+    serve_p = sub.add_parser("serve", help="Arranca la API REST")
+    serve_p.add_argument("--port", type=int, default=settings.api_port)
+    serve_p.add_argument("--reload", action="store_true", help="Recarga al cambiar el código")
+
     args = parser.parse_args()
+
+    if args.command == "serve":
+        import uvicorn
+
+        uvicorn.run("docubot.api:app", host=settings.api_host, port=args.port, reload=args.reload)
+        return
 
     if args.command == "ingest":
         from .ingest import ingest
