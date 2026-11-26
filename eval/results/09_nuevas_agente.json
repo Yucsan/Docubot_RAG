@@ -1,0 +1,376 @@
+{
+  "nombre": "09_nuevas_agente",
+  "config": {
+    "preguntas": "preguntas_nuevas.json",
+    "modo": "agente",
+    "coleccion": "documentos",
+    "busqueda": "hybrid",
+    "cabeceras": true,
+    "chunk_size": 1000,
+    "top_k": 5,
+    "modelo": "qwen3.5:9b",
+    "embeddings": "intfloat/multilingual-e5-base"
+  },
+  "resumen": {
+    "busqueda": {
+      "preguntas": 15,
+      "hit@1": 0.467,
+      "hit@5": 0.933,
+      "hit@10": 0.933,
+      "mrr@10": 0.641
+    },
+    "respuestas": {
+      "preguntas": 18,
+      "acierto_total": 0.889,
+      "acierto_con_respuesta": 0.867,
+      "cita_correcta": 0.8,
+      "falsos_no_lo_se": 1,
+      "rechazo_correcto": "3/3",
+      "latencia_media_s": 4.0,
+      "latencia_max_s": 9.92
+    }
+  },
+  "busqueda": [
+    {
+      "id": "edad_minima",
+      "rank": 5
+    },
+    {
+      "id": "menores_nocturno",
+      "rank": 3
+    },
+    {
+      "id": "contrato_practicas",
+      "rank": 1
+    },
+    {
+      "id": "pausa_jornada",
+      "rank": 1
+    },
+    {
+      "id": "festivos_anuales",
+      "rank": 1
+    },
+    {
+      "id": "reduccion_guarda",
+      "rank": 1
+    },
+    {
+      "id": "fuerza_mayor",
+      "rank": null
+    },
+    {
+      "id": "despido_objetivo",
+      "rank": 2
+    },
+    {
+      "id": "salario_especie",
+      "rank": 1
+    },
+    {
+      "id": "vigencia_convenio",
+      "rank": 4
+    },
+    {
+      "id": "permiso_sin_sueldo",
+      "rank": 1
+    },
+    {
+      "id": "baja_enfermedad",
+      "rank": 1
+    },
+    {
+      "id": "compensar_horas_extra",
+      "rank": 3
+    },
+    {
+      "id": "dieta_desplazamiento_largo",
+      "rank": 2
+    },
+    {
+      "id": "volver_de_teletrabajo",
+      "rank": 2
+    }
+  ],
+  "respuestas": [
+    {
+      "id": "edad_minima",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según el Estatuto de los Trabajadores, **se prohíbe la admisión al trabajo a los menores de 16 años**. Por tanto, la edad mínima para trabajar legalmente es de **16 años** [estatuto_trabajadores.pdf p.12].",
+      "citas": [
+        "estatuto_trabajadores.pdf p12"
+      ],
+      "esperado": "16 años (ET, art. 6)",
+      "latencia_s": 9.92,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "menores_nocturno",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "No, no puedes hacer turno de noche. Según el Estatuto de los Trabajadores [estatuto_trabajadores.pdf p.12], los trabajadores menores de dieciocho años (como tú, con 17) no podrán realizar trabajos nocturnos ni aquellas actividades o puestos de trabajo respecto a los que se establezcan limitaciones a su contratación conforme a la Ley de Prevención de Riesgos Laborales.",
+      "citas": [
+        "estatuto_trabajadores.pdf p12"
+      ],
+      "esperado": "No: los menores de 18 no pueden hacer trabajo nocturno (ET, art. 6)",
+      "latencia_s": 3.25,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "contrato_practicas",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según el Estatuto de los Trabajadores, la duración del contrato de prácticas (contrato formativo) no podrá ser inferior a seis meses ni exceder de un año [estatuto_trabajadores.pdf p.15]. Dentro de estos límites, los convenios colectivos sectoriales podrán determinar su duración específica atendiendo a las características del sector y de las prácticas profesionales a realizar [estatuto_trabajadores.pdf p.15].",
+      "citas": [
+        "estatuto_trabajadores.pdf p15"
+      ],
+      "esperado": "Entre seis meses y un año (ET, art. 11)",
+      "latencia_s": 5.03,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "pausa_jornada",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Sí, tienes derecho a una pausa. Según el Estatuto de los Trabajadores, siempre que la duración de la jornada diaria continuada exceda de seis horas, debe establecerse un periodo de descanso durante la misma de duración no inferior a quince minutos [estatuto_trabajadores.pdf p.34].",
+      "citas": [
+        "estatuto_trabajadores.pdf p34"
+      ],
+      "esperado": "Sí, de al menos 15 minutos (ET, art. 34.4)",
+      "latencia_s": 2.92,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "festivos_anuales",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": false,
+      "encontrado": true,
+      "respuesta": "Según el Estatuto de los Trabajadores, las fiestas laborales no podrán exceder de **catorce al año**, de las cuales dos serán locales [estatuto_trabajadores.pdf p.36].",
+      "citas": [
+        "estatuto_trabajadores.pdf p36"
+      ],
+      "esperado": "14 (ET, art. 37.2)",
+      "latencia_s": 2.42,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "reduccion_guarda",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según el Estatuto de los Trabajadores [estatuto_trabajadores.pdf p.38], tienes derecho a reducir la jornada por cuidado de tu hijo hasta que este cumpla **12 años**.\n\nSin embargo, se pueden dar excepciones:\n- Si el hijo tiene cáncer o enfermedad grave diagnosticada antes de los 18 años, el derecho puede extenderse hasta que él cumpla **23 años** [estatuto_trabajadores.pdf p.39].\n- Si además tiene un grado de discapacidad igual o superior al 65%, el derecho se mantiene hasta que él cumpla **26 años** [estatuto_trabajadores.pdf p.39].\n\nEl XIX Convenio de consultoría y TIC (2025) [convenio_tic_2025.pdf p.28] confirma la edad de 12 años como referencia general para menores, sin ampliar los límites por enfermedad grave que sí establece el Estatuto.",
+      "citas": [
+        "convenio_tic_2025.pdf p28",
+        "estatuto_trabajadores.pdf p38",
+        "estatuto_trabajadores.pdf p39"
+      ],
+      "esperado": "Hasta que cumpla 12 años (ET, art. 37.6)",
+      "latencia_s": 5.44,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "fuerza_mayor",
+      "sin_respuesta": false,
+      "correcta": false,
+      "cita_correcta": false,
+      "encontrado": true,
+      "respuesta": "No encuentro información específica sobre permisos retribuidos por \"urgencia familiar imprevista\" (como una cita médica urgente o un problema menor) con un número fijo de horas pagadas al año en los documentos.\n\nLos documentos mencionan:\n- **Permiso retribuido por accidente o enfermedad graves** del cónyuge, pareja de hecho o parientes hasta el segundo grado: 5 días laborables [convenio_tic_2025.pdf p.15].\n- **Reducción de jornada** (no es un permiso con horas fijas) para cuidado directo de familiares que no puedan valerse por sí mismos, con disminución proporcional del salario entre un octavo y la mitad de la duración [estatuto_trabajadores.pdf p.38].\n\nSi tu caso se ajusta a alguno de estos supuestos, puedo ayudarte a calcularlo. Si es una urgencia familiar imprevista distinta (ej. cita médica urgente), no aparece regulado con horas pagadas fijas en los documentos disponibles.",
+      "citas": [
+        "convenio_tic_2025.pdf p15",
+        "estatuto_trabajadores.pdf p38"
+      ],
+      "esperado": "Las equivalentes a cuatro días al año (ET, art. 37.9)",
+      "latencia_s": 5.96,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "despido_objetivo",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según el Estatuto de los Trabajadores, la indemnización por despido procedente por causas objetivas es de **veinte días por año de servicio**, prorrateándose por meses los periodos inferiores a un año y con un máximo de doce mensualidades [estatuto_trabajadores.pdf p.64].",
+      "citas": [
+        "estatuto_trabajadores.pdf p64"
+      ],
+      "esperado": "20 días por año de servicio, máximo 12 mensualidades (ET, art. 53)",
+      "latencia_s": 4.87,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "salario_especie",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según el Estatuto de los Trabajadores, el salario en especie no puede superar el **30%** de las percepciones salariales totales [estatuto_trabajadores.pdf p.28]. El XIX Convenio de consultoría y TIC (2025) no establece un límite diferente para este concepto.",
+      "citas": [
+        "estatuto_trabajadores.pdf p28"
+      ],
+      "esperado": "El 30 % de las percepciones salariales (ET, art. 26)",
+      "latencia_s": 2.89,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "vigencia_convenio",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "El XIX Convenio de consultoría y TIC está en vigor hasta el **31 de diciembre de 2027** [convenio_tic_2025.pdf p.3]. \n\nA partir de esa fecha, se prorrogará automáticamente por tácita aceptación hasta que no inicie su vigencia un nuevo convenio colectivo estatal que lo sustituya [convenio_tic_2025.pdf p.3].",
+      "citas": [
+        "convenio_tic_2025.pdf p3"
+      ],
+      "esperado": "Hasta el 31 de diciembre de 2027, con prórroga tácita (art. 4)",
+      "latencia_s": 3.43,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "permiso_sin_sueldo",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Sí, puedes pedirte un mes sin sueldo bajo ciertas condiciones:\n\n- **Requisito**: Debes tener una antigüedad mínima de **un año** en la empresa [convenio_tic_2025.pdf p.16].\n- **Duración**: Máximo **un mes** por año, y solo una vez cada año [convenio_tic_2025.pdf p.16].\n- **Opción alternativa**: Puedes fraccionarlo en dos periodos de máximo 15 días naturales, uno en cada semestre del año [convenio_tic_2025.pdf p.16].\n\nAdemás, la empresa puede denegarte el permiso si en esas fechas ya están disfrutando otros trabajadores según los límites establecidos por tamaño de empresa [convenio_tic_2025.pdf p.16].",
+      "citas": [
+        "convenio_tic_2025.pdf p16"
+      ],
+      "esperado": "Sí, hasta un mes una vez al año con al menos un año de antigüedad (art. 23)",
+      "latencia_s": 5.35,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "baja_enfermedad",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Sí, según el XIX Convenio de consultoría y TIC (2025), la empresa complementa las prestaciones por incapacidad temporal desde el **quinto día** de baja hasta el **100% del salario**, durante un plazo máximo de **doce meses**. [convenio_tic_2025.pdf p.19]",
+      "citas": [
+        "convenio_tic_2025.pdf p19"
+      ],
+      "esperado": "Sí: en bajas de más de 30 días, hasta el 100 % desde el quinto día y durante un máximo de 12 meses (art. 26)",
+      "latencia_s": 3.13,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "compensar_horas_extra",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según el XIX Convenio de consultoría y TIC (2025), salvo pacto individual en contrario, las horas extraordinarias se compensan por tiempos equivalentes de descanso incrementados, al menos con el 75% [convenio_tic_2025.pdf p.21].\n\nEstos tiempos de descanso se acumulan hasta completar, al menos, el tiempo equivalente a una jornada laboral, que se disfrutará dentro del mismo año natural en que se hayan realizado las horas extraordinarias o, como máximo, en la primera semana del mes de enero siguiente [convenio_tic_2025.pdf p.21].",
+      "citas": [
+        "convenio_tic_2025.pdf p21"
+      ],
+      "esperado": "Con descanso equivalente incrementado al menos un 75 % (art. 29)",
+      "latencia_s": 4.31,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "dieta_desplazamiento_largo",
+      "sin_respuesta": false,
+      "correcta": false,
+      "cita_correcta": false,
+      "encontrado": false,
+      "respuesta": "No encuentro esa información en los documentos disponibles.",
+      "citas": [],
+      "esperado": "Se reduce en un tercio si supera 60 días ininterrumpidos (art. 30)",
+      "latencia_s": 0.5,
+      "herramientas": []
+    },
+    {
+      "id": "volver_de_teletrabajo",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según el XIX Convenio de consultoría y TIC (2025), para volver a la oficina tras teletrabajo, se debe dar un preaviso de **treinta días naturales** [convenio_tic_2025.pdf p.33].",
+      "citas": [
+        "convenio_tic_2025.pdf p33"
+      ],
+      "esperado": "Con el preaviso del acuerdo o, en su defecto, 30 días naturales (art. 41)",
+      "latencia_s": 2.77,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "no_cuantia_smi",
+      "sin_respuesta": true,
+      "correcta": true,
+      "cita_correcta": null,
+      "encontrado": false,
+      "respuesta": "No encuentro esa información en los documentos disponibles.",
+      "citas": [],
+      "esperado": "No está en los documentos (el ET lo menciona, pero no fija la cuantía)",
+      "latencia_s": 3.53,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "no_bonus",
+      "sin_respuesta": true,
+      "correcta": true,
+      "cita_correcta": null,
+      "encontrado": false,
+      "respuesta": "No encuentro esa información en los documentos disponibles.",
+      "citas": [],
+      "esperado": "No está en los documentos",
+      "latencia_s": 5.74,
+      "herramientas": [
+        "buscar_documentos"
+      ]
+    },
+    {
+      "id": "no_teletrabajo_google",
+      "sin_respuesta": true,
+      "correcta": true,
+      "cita_correcta": null,
+      "encontrado": false,
+      "respuesta": "No encuentro esa información en los documentos disponibles.",
+      "citas": [],
+      "esperado": "No está en los documentos",
+      "latencia_s": 0.49,
+      "herramientas": []
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "nombre": "09_nuevas_busqueda",
+  "config": {
+    "preguntas": "preguntas_nuevas.json",
+    "modo": "pipeline",
+    "coleccion": "documentos",
+    "busqueda": "hybrid",
+    "cabeceras": true,
+    "chunk_size": 1000,
+    "top_k": 5,
+    "modelo": "qwen3.5:9b",
+    "embeddings": "intfloat/multilingual-e5-base"
+  },
+  "resumen": {
+    "busqueda": {
+      "preguntas": 15,
+      "hit@1": 0.467,
+      "hit@5": 0.933,
+      "hit@10": 0.933,
+      "mrr@10": 0.641
+    }
+  },
+  "busqueda": [
+    {
+      "id": "edad_minima",
+      "rank": 5
+    },
+    {
+      "id": "menores_nocturno",
+      "rank": 3
+    },
+    {
+      "id": "contrato_practicas",
+      "rank": 1
+    },
+    {
+      "id": "pausa_jornada",
+      "rank": 1
+    },
+    {
+      "id": "festivos_anuales",
+      "rank": 1
+    },
+    {
+      "id": "reduccion_guarda",
+      "rank": 1
+    },
+    {
+      "id": "fuerza_mayor",
+      "rank": null
+    },
+    {
+      "id": "despido_objetivo",
+      "rank": 2
+    },
+    {
+      "id": "salario_especie",
+      "rank": 1
+    },
+    {
+      "id": "vigencia_convenio",
+      "rank": 4
+    },
+    {
+      "id": "permiso_sin_sueldo",
+      "rank": 1
+    },
+    {
+      "id": "baja_enfermedad",
+      "rank": 1
+    },
+    {
+      "id": "compensar_horas_extra",
+      "rank": 3
+    },
+    {
+      "id": "dieta_desplazamiento_largo",
+      "rank": 2
+    },
+    {
+      "id": "volver_de_teletrabajo",
+      "rank": 2
+    }
+  ],
+  "respuestas": null
+}

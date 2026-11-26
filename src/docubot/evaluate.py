@@ -120,9 +120,11 @@ def summarize(retrieval: list[dict], answers: list[dict] | None) -> dict:
     return summary
 
 
-def run(name: str, retrieval_only: bool = False, use_agent: bool = False) -> dict:
-    questions = load_questions()
+def run(name: str, retrieval_only: bool = False, use_agent: bool = False, questions_file: Path | None = None) -> dict:
+    questions_file = questions_file or QUESTIONS_FILE
+    questions = load_questions(questions_file)
     config = {
+        "preguntas": questions_file.name,
         "modo": "agente" if use_agent else "pipeline",
         "coleccion": settings.collection,
         "busqueda": settings.retrieval_mode,

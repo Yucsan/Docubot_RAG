@@ -24,6 +24,7 @@ def main() -> None:
     eval_p.add_argument("--name", default="actual", help="Nombre del resultado en eval/results/")
     eval_p.add_argument("--retrieval-only", action="store_true", help="Solo la búsqueda, sin LLM (rápido)")
     eval_p.add_argument("--agente", action="store_true", help="Responde con el agente en vez del pipeline")
+    eval_p.add_argument("--preguntas", default=None, help="Archivo de preguntas (por defecto eval/preguntas.json)")
     eval_p.add_argument("--ataques", action="store_true", help="Prueba de inyección de prompts (eval/ataques.json)")
 
     agent_p = sub.add_parser("agente", help="Pregunta al agente (puede buscar varias veces y calcular)")
@@ -47,7 +48,9 @@ def main() -> None:
         if args.ataques:
             run_attacks(args.name, args.agente)
         else:
-            run(args.name, args.retrieval_only, args.agente)
+            from pathlib import Path
+
+            run(args.name, args.retrieval_only, args.agente, Path(args.preguntas) if args.preguntas else None)
         return
 
     if args.command == "agente":

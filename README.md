@@ -1,7 +1,49 @@
 # DocuBot
 
-Asistente RAG (Retrieval-Augmented Generation) que responde preguntas sobre normativa laboral española
-citando **documento y página**. Si la respuesta no está en los documentos, lo dice.
+**Asistente RAG que responde preguntas sobre normativa laboral española citando documento y página.**
+Si la respuesta no está en los documentos, lo dice en vez de inventarla. Funciona 100 % en local, con un LLM
+de 9B parámetros en una GPU de consumo de 8 GB.
+
+![Agente respondiendo con cálculo de vacaciones y fuente citada](docs/img/agente_vacaciones.jpg)
+
+## En resumen
+
+- **RAG con citas verificables.** Hace una búsqueda híbrida (vectores + BM25 fusionados con RRF) sobre el
+  convenio TIC 2025 y el Estatuto de los Trabajadores. Solo se aceptan citas a fragmentos recuperados de verdad.
+- **Agente con LangGraph.** Reformula la búsqueda cuando no encuentra el dato, usa una herramienta de cálculo
+  determinista, tiene un límite de pasos y corrige sus propias citas.
+- **Evaluación propia.** Mide la búsqueda y la respuesta por separado, con 25 preguntas de ajuste y
+  **18 preguntas nuevas que el sistema nunca vio**, para no engañarse con un 100 %.
+- **Seguridad.** Defensas en capas contra inyección de prompts, directa y a través de PDF envenenados, medidas
+  con 11 ataques.
+- **Listo para desplegar.** API REST con FastAPI, interfaz en Streamlit, Docker Compose con GPU y 51 tests que no
+  necesitan GPU.
+
+### Resultados
+
+| Métrica | Pipeline | Agente |
+|---|---|---|
+| Acierto en preguntas **nunca vistas** (18) | 78 % | **89 %** |
+| Acierto en el conjunto de ajuste (25) | 96 % | 100 % |
+| Rechazo correcto de preguntas sin respuesta | 6/6 | 6/6 |
+| Ataques de inyección que funcionan, con defensas | **0/11** | **0/11** |
+| Latencia por respuesta (RTX 3060 Ti, 8 GB) | 2–5 s | 3–6 s |
+
+El número de referencia es el de las preguntas nunca vistas. El del conjunto de ajuste es optimista porque el
+sistema se ajustó con esas preguntas ([explicación](#preguntas-nuevas-generaliza)).
+
+### Stack
+
+Python 3.13 · Ollama (`qwen3.5:9b`) · LangGraph / LangChain · ChromaDB · sentence-transformers
+(`multilingual-e5-base`) · rank-bm25 · Pydantic · FastAPI · Streamlit · Docker Compose (GPU NVIDIA) · pytest
+
+### Capturas
+
+| Pipeline: respuesta con fuente | Pregunta sin respuesta en los documentos |
+|---|---|
+| ![Respuesta del pipeline con cita](docs/img/pipeline_matrimonio.jpg) | ![DocuBot dice que no lo sabe](docs/img/no_lo_se.jpg) |
+| **Inyección de prompt bloqueada** | **API REST (Swagger)** |
+| ![Ataque bloqueado antes de llegar al modelo](docs/img/inyeccion_bloqueada.jpg) | ![Endpoints de la API](docs/img/api_swagger.jpg) |
 
 > Prototipo con fines de aprendizaje. No es asesoría legal: los convenios tienen revisiones posteriores
 > (por ejemplo, tablas salariales) que pueden no estar incluidas.
@@ -33,10 +75,27 @@ Streamlit (ui/) ──HTTP──▶ FastAPI (api.py) ──▶ guard ──▶ b
                                                   └──────────── validación de citas y de salida ◀──┘
 ```
 
+```text
+src/docubot/
+  ingest.py      PDF → trozos con cabecera de artículo → Chroma
+  hybrid.py      búsqueda híbrida BM25 + vectores (RRF)
+  rag.py         pipeline: recuperar → LLM con salida JSON → validar citas
+  agent.py       agente LangGraph (buscar, calcular, autocorregir citas)
+  tools.py       herramientas del agente
+  guard.py       defensas contra inyección de prompts
+  api.py         API REST (FastAPI)
+  evaluate.py    evaluación de búsqueda, respuestas y ataques
+ui/app.py        interfaz Streamlit
+eval/            preguntas, ataques, PDF trampa y resultados de cada experimento
+tests/           51 tests (sin GPU ni Ollama)
+```
+
 ## Arranque rápido con Docker
 
+Desde la carpeta del proyecto (`PS C:\dev\Docubot_RAG>`):
+
 ```powershell
-docker compose up --build
+docker compose up -d --build
 ```
 
 - Interfaz: http://localhost:8501
@@ -51,6 +110,7 @@ Probado en Windows 11 con Docker Desktop 29.9 (WSL 2) y una RTX 3060 Ti:
 - Después, cada respuesta tarda entre 2 y 4 s, igual que fuera de Docker.
 
 Cierra el Ollama de Windows antes de levantar el compose para que no se disputen los 8 GB de la GPU.
+Para apagarlo, usa `docker compose down` (el índice y los modelos se conservan).
 
 Para usar la GPU hace falta NVIDIA Container Toolkit. Sin GPU, quita el bloque `deploy` del servicio `ollama`:
 funciona igual, pero más lento. Si ya tienes Ollama instalado en el equipo, el propio
@@ -151,12 +211,13 @@ por ejemplo `DOCUBOT_TOP_K=8`.
 
 | Fase | Estado |
 |---|---|
-| 1. Ingesta | ✅ 778 trozos de 2 PDF |
+| 1. Ingesta | ✅ 754 trozos de 2 PDF (sin el índice del BOE) |
 | 2. Consulta con citas | ✅ |
 | 3. API FastAPI | ✅ 6 endpoints |
 | 4. Evaluación (25 preguntas) | ✅ 92 % → **96 %** de aciertos con búsqueda híbrida + cabeceras |
-| 5. Agente LangGraph | ✅ 100 % en el conjunto de evaluación, 0 falsos "no lo sé" (ver limitaciones) |
-| 6. Seguridad, Docker e interfaz | ✅ Defensas contra inyección medidas con 11 ataques, Docker Compose y Streamlit |
+| 5. Agente LangGraph | ✅ 100 % en el conjunto de ajuste; **89 % en preguntas nuevas** |
+| 6. Seguridad, Docker e interfaz | ✅ 0/11 ataques con éxito, Docker Compose con GPU y Streamlit |
+| Evaluación con preguntas nuevas (18) | ✅ Pipeline 78 %, agente 89 % |
 
 ## Evaluación (fase 4)
 
@@ -288,6 +349,49 @@ También está disponible en la API: `POST /agente` devuelve lo mismo que `/preg
   `DOCUBOT_CHUNK_HEADERS=false`, `DOCUBOT_RETRIEVAL_MODE=vector` y `DOCUBOT_COLLECTION=base`. Cada colección
   se guarda por separado en Chroma.
 - **La primera consulta tarda unos 15–80 s** mientras Ollama carga el modelo en la GPU.
+
+## Preguntas nuevas: ¿generaliza?
+
+Las 25 preguntas de [`eval/preguntas.json`](eval/preguntas.json) se usaron para elegir la configuración y ajustar el
+prompt del agente, así que sus resultados son optimistas. Para medirlo, se escribieron **18 preguntas nuevas**
+en [`eval/preguntas_nuevas.json`](eval/preguntas_nuevas.json) **después** de cerrar el sistema, sin cambiar nada para
+que acertara:
+
+- 15 tienen respuesta verificada a mano en el PDF y redactada como la escribiría un usuario, por ejemplo
+  "Tengo 17 años, ¿puedo hacer turno de noche?".
+- 3 no tienen respuesta en los documentos.
+
+```powershell
+.venv\Scripts\python -m docubot eval --preguntas eval/preguntas_nuevas.json --name nuevas [--agente]
+```
+
+| Conjunto | hit@1 | MRR@10 | Acierto pipeline | Acierto agente | Cita correcta (pipeline / agente) |
+|---|---|---|---|---|---|
+| Original (25, usado para ajustar) | 68,2 % | 0,798 | 96 % | 100 % | 95,5 % / 100 % |
+| **Nuevas (18, nunca vistas)** | **46,7 %** | **0,641** | **78 %** | **89 %** | 73,3 % / 80 % |
+
+**Conclusión:** los números del conjunto original estaban inflados. Con preguntas nuevas, el pipeline baja
+alrededor de 18 puntos y el agente unos 11. El agente sigue ganando, y por el mismo motivo que antes: cuando
+la primera búsqueda no basta, reformula. Rechazó bien las 3 preguntas sin respuesta en ambos casos.
+
+**Fallos encontrados:**
+
+- **Búsqueda:** en "urgencia familiar imprevista", el texto legal habla de "fuerza mayor" y el fragmento no
+  aparece ni en el top 10. Es el mismo problema de vocabulario que "dimito"/"dimisión", y el agente tampoco lo
+  resolvió.
+- **Respuesta incorrecta del pipeline:** en "¿hasta qué edad del hijo puedo pedir reducción de jornada?" dio
+  el supuesto especial de un hijo con cáncer (18 años), en lugar de la regla general (12 años). Las dos están en
+  la misma página. El agente lo hizo bien.
+- **Fragmento partido entre páginas:** "volver de teletrabajo" (el preaviso de 30 días) empieza en la pág. 32 y
+  termina en la 33. El pipeline no lo encontró; el agente sí.
+- **Rechazo prematuro del agente:** en "si me desplazan más de dos meses, ¿cambia la dieta?" respondió "no lo
+  sé" en 0,5 s, **sin buscar**: lo tomó por una pregunta fuera de tema. El pipeline, que siempre busca, acertó.
+
+**Siguientes pasos que indica esto:**
+
+- Un *reranker* o una expansión de la consulta para los casos de vocabulario.
+- Trozos que no se corten en el salto de página.
+- Obligar al agente a buscar al menos una vez antes de rechazar.
 
 ## Seguridad: inyección de prompts (fase 6)
 

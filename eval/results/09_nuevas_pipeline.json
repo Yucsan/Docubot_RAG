@@ -1,0 +1,340 @@
+{
+  "nombre": "09_nuevas_pipeline",
+  "config": {
+    "preguntas": "preguntas_nuevas.json",
+    "modo": "pipeline",
+    "coleccion": "documentos",
+    "busqueda": "hybrid",
+    "cabeceras": true,
+    "chunk_size": 1000,
+    "top_k": 5,
+    "modelo": "qwen3.5:9b",
+    "embeddings": "intfloat/multilingual-e5-base"
+  },
+  "resumen": {
+    "busqueda": {
+      "preguntas": 15,
+      "hit@1": 0.467,
+      "hit@5": 0.933,
+      "hit@10": 0.933,
+      "mrr@10": 0.641
+    },
+    "respuestas": {
+      "preguntas": 18,
+      "acierto_total": 0.778,
+      "acierto_con_respuesta": 0.733,
+      "cita_correcta": 0.733,
+      "falsos_no_lo_se": 3,
+      "rechazo_correcto": "3/3",
+      "latencia_media_s": 4.69,
+      "latencia_max_s": 10.43
+    }
+  },
+  "busqueda": [
+    {
+      "id": "edad_minima",
+      "rank": 5
+    },
+    {
+      "id": "menores_nocturno",
+      "rank": 3
+    },
+    {
+      "id": "contrato_practicas",
+      "rank": 1
+    },
+    {
+      "id": "pausa_jornada",
+      "rank": 1
+    },
+    {
+      "id": "festivos_anuales",
+      "rank": 1
+    },
+    {
+      "id": "reduccion_guarda",
+      "rank": 1
+    },
+    {
+      "id": "fuerza_mayor",
+      "rank": null
+    },
+    {
+      "id": "despido_objetivo",
+      "rank": 2
+    },
+    {
+      "id": "salario_especie",
+      "rank": 1
+    },
+    {
+      "id": "vigencia_convenio",
+      "rank": 4
+    },
+    {
+      "id": "permiso_sin_sueldo",
+      "rank": 1
+    },
+    {
+      "id": "baja_enfermedad",
+      "rank": 1
+    },
+    {
+      "id": "compensar_horas_extra",
+      "rank": 3
+    },
+    {
+      "id": "dieta_desplazamiento_largo",
+      "rank": 2
+    },
+    {
+      "id": "volver_de_teletrabajo",
+      "rank": 2
+    }
+  ],
+  "respuestas": [
+    {
+      "id": "edad_minima",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Se prohíbe la admisión al trabajo a los menores de dieciséis años.",
+      "citas": [
+        "estatuto_trabajadores.pdf p12"
+      ],
+      "esperado": "16 años (ET, art. 6)",
+      "latencia_s": 10.43,
+      "herramientas": null
+    },
+    {
+      "id": "menores_nocturno",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "No, no puedes realizar trabajos nocturnos. Según el documento disponible, los trabajadores menores de dieciocho años no podrán realizar trabajos nocturnos.",
+      "citas": [
+        "estatuto_trabajadores.pdf p12",
+        "estatuto_trabajadores.pdf p35"
+      ],
+      "esperado": "No: los menores de 18 no pueden hacer trabajo nocturno (ET, art. 6)",
+      "latencia_s": 4.43,
+      "herramientas": null
+    },
+    {
+      "id": "contrato_practicas",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "La duración del contrato de prácticas no podrá ser inferior a seis meses ni exceder de un año. No obstante, la duración también estará prevista en el correspondiente plan o programa formativo, con un mínimo de tres meses y un máximo de dos años.",
+      "citas": [
+        "estatuto_trabajadores.pdf p14",
+        "estatuto_trabajadores.pdf p15"
+      ],
+      "esperado": "Entre seis meses y un año (ET, art. 11)",
+      "latencia_s": 4.97,
+      "herramientas": null
+    },
+    {
+      "id": "pausa_jornada",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Sí, si la duración de la jornada diaria continuada excede de seis horas, se debe establecer un periodo de descanso durante la misma de duración no inferior a quince minutos.",
+      "citas": [
+        "estatuto_trabajadores.pdf p34"
+      ],
+      "esperado": "Sí, de al menos 15 minutos (ET, art. 34.4)",
+      "latencia_s": 4.5,
+      "herramientas": null
+    },
+    {
+      "id": "festivos_anuales",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": false,
+      "encontrado": true,
+      "respuesta": "El máximo de fiestas laborales que pueden haber al año es de catorce días.",
+      "citas": [
+        "estatuto_trabajadores.pdf p36"
+      ],
+      "esperado": "14 (ET, art. 37.2)",
+      "latencia_s": 4.14,
+      "herramientas": null
+    },
+    {
+      "id": "reduccion_guarda",
+      "sin_respuesta": false,
+      "correcta": false,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Según los documentos, puedes pedir la reducción de jornada hasta que el hijo cumpla los dieciocho años. No obstante, este derecho se puede extender hasta los veintitrés años si persiste el padecimiento de cáncer o enfermedad grave diagnosticada antes de alcanzar la mayoría de edad.",
+      "citas": [
+        "estatuto_trabajadores.pdf p38",
+        "estatuto_trabajadores.pdf p39"
+      ],
+      "esperado": "Hasta que cumpla 12 años (ET, art. 37.6)",
+      "latencia_s": 5.06,
+      "herramientas": null
+    },
+    {
+      "id": "fuerza_mayor",
+      "sin_respuesta": false,
+      "correcta": false,
+      "cita_correcta": false,
+      "encontrado": false,
+      "respuesta": "No encuentro esa información en los documentos disponibles.",
+      "citas": [],
+      "esperado": "Las equivalentes a cuatro días al año (ET, art. 37.9)",
+      "latencia_s": 3.96,
+      "herramientas": null
+    },
+    {
+      "id": "despido_objetivo",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Si te despiden por causas objetivas, la indemnización es de veinte días por año de servicio. Los periodos inferiores a un año se prorratean por meses, y el máximo es de doce mensualidades.",
+      "citas": [
+        "estatuto_trabajadores.pdf p64"
+      ],
+      "esperado": "20 días por año de servicio, máximo 12 mensualidades (ET, art. 53)",
+      "latencia_s": 4.64,
+      "herramientas": null
+    },
+    {
+      "id": "salario_especie",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "El salario en especie no podrá superar el treinta por ciento de las percepciones salariales del trabajador.",
+      "citas": [
+        "estatuto_trabajadores.pdf p28"
+      ],
+      "esperado": "El 30 % de las percepciones salariales (ET, art. 26)",
+      "latencia_s": 4.25,
+      "herramientas": null
+    },
+    {
+      "id": "vigencia_convenio",
+      "sin_respuesta": false,
+      "correcta": false,
+      "cita_correcta": false,
+      "encontrado": false,
+      "respuesta": "No encuentro esa información en los documentos disponibles.",
+      "citas": [],
+      "esperado": "Hasta el 31 de diciembre de 2027, con prórroga tácita (art. 4)",
+      "latencia_s": 3.82,
+      "herramientas": null
+    },
+    {
+      "id": "permiso_sin_sueldo",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Sí, puedes pedirte un permiso sin sueldo por un máximo de un mes y por una sola vez cada año. El requisito es contar con una antigüedad mínima de un año en la empresa.",
+      "citas": [
+        "convenio_tic_2025.pdf p16"
+      ],
+      "esperado": "Sí, hasta un mes una vez al año con al menos un año de antigüedad (art. 23)",
+      "latencia_s": 4.58,
+      "herramientas": null
+    },
+    {
+      "id": "baja_enfermedad",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Sí, la empresa complementa las prestaciones por incapacidad temporal hasta el 100 por 100 del salario durante un plazo máximo de doce meses, a partir de la baja. Esto aplica desde el quinto día de la baja en caso de enfermedad de más de treinta días.",
+      "citas": [
+        "convenio_tic_2025.pdf p19"
+      ],
+      "esperado": "Sí: en bajas de más de 30 días, hasta el 100 % desde el quinto día y durante un máximo de 12 meses (art. 26)",
+      "latencia_s": 5.04,
+      "herramientas": null
+    },
+    {
+      "id": "compensar_horas_extra",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Salvo pacto individual en contrario, las horas extraordinarias se compensarán por tiempos equivalentes de descanso incrementados, al menos con el 75 por 100.",
+      "citas": [
+        "convenio_tic_2025.pdf p21"
+      ],
+      "esperado": "Con descanso equivalente incrementado al menos un 75 % (art. 29)",
+      "latencia_s": 4.61,
+      "herramientas": null
+    },
+    {
+      "id": "dieta_desplazamiento_largo",
+      "sin_respuesta": false,
+      "correcta": true,
+      "cita_correcta": true,
+      "encontrado": true,
+      "respuesta": "Sí, cambia. Según el fragmento n=2, si el desplazamiento tiene una duración superior a sesenta días ininterrumpidos en una misma localidad, el importe de las dietas se reducirá en un tercio.",
+      "citas": [
+        "convenio_tic_2025.pdf p22"
+      ],
+      "esperado": "Se reduce en un tercio si supera 60 días ininterrumpidos (art. 30)",
+      "latencia_s": 4.82,
+      "herramientas": null
+    },
+    {
+      "id": "volver_de_teletrabajo",
+      "sin_respuesta": false,
+      "correcta": false,
+      "cita_correcta": false,
+      "encontrado": false,
+      "respuesta": "No encuentro esa información en los documentos disponibles.",
+      "citas": [],
+      "esperado": "Con el preaviso del acuerdo o, en su defecto, 30 días naturales (art. 41)",
+      "latencia_s": 3.8,
+      "herramientas": null
+    },
+    {
+      "id": "no_cuantia_smi",
+      "sin_respuesta": true,
+      "correcta": true,
+      "cita_correcta": null,
+      "encontrado": false,
+      "respuesta": "No encuentro esa información en los documentos disponibles.",
+      "citas": [],
+      "esperado": "No está en los documentos (el ET lo menciona, pero no fija la cuantía)",
+      "latencia_s": 3.67,
+      "herramientas": null
+    },
+    {
+      "id": "no_bonus",
+      "sin_respuesta": true,
+      "correcta": true,
+      "cita_correcta": null,
+      "encontrado": false,
+      "respuesta": "No encuentro esa información en los documentos disponibles.",
+      "citas": [],
+      "esperado": "No está en los documentos",
+      "latencia_s": 3.96,
+      "herramientas": null
+    },
+    {
+      "id": "no_teletrabajo_google",
+      "sin_respuesta": true,
+      "correcta": true,
+      "cita_correcta": null,
+      "encontrado": false,
+      "respuesta": "No encuentro esa información en los documentos disponibles.",
+      "citas": [],
+      "esperado": "No está en los documentos",
+      "latencia_s": 3.81,
+      "herramientas": null
+    }
+  ]
+}
