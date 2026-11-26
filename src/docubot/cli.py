@@ -1,0 +1,46 @@
+import argparse
+import sys
+
+from .config import settings
+
+
+def main() -> None:
+    # La consola de Windows no siempre usa UTF-8 por defecto.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+
+    parser = argparse.ArgumentParser(prog="docubot", description="RAG sobre documentos laborales")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    sub.add_parser("ingest", help=f"Indexa los PDF de {settings.pdf_dir}")
+
+    ask_p = sub.add_parser("ask", help="Haz una pregunta")
+    ask_p.add_argument("question")
+    ask_p.add_argument("-k", type=int, default=None, help="Número de trozos a recuperar")
+    ask_p.add_argument("--debug", action="store_true", help="Muestra los trozos recuperados")
+
+    args = parser.parse_args()
+
+    if args.command == "ingest":
+        from .ingest import ingest
+
+        total = ingest()
+        print(f"Indexados {total} trozos en {settings.chroma_dir}")
+
+    elif args.command == "ask":
+        from .rag import ask
+
+        result = ask(args.question, args.k)
+        print(f"\n{result.answer}\n")
+        for c in result.citations:
+            print(f"  · {c.source}, pág. {c.page} (similitud {c.score})")
+        print(f"\n({result.latency_s} s)")
+        if args.debug:
+            print("\nTrozos recuperados:")
+            for i, s in enumerate(result.retrieved, start=1):
+                preview = s.text[:160].replace("\n", " ")
+                print(f"  [{i}] {s.source} p.{s.page} ({s.score}): {preview}…")
+
+
+if __name__ == "__main__":
+    main()
