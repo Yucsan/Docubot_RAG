@@ -45,6 +45,13 @@ docker compose up --build
 La primera vez descarga el LLM (unos 6,6 GB) y el modelo de embeddings (alrededor de 1 GB), e indexa los PDF.
 El índice y los modelos quedan en volúmenes, así que los siguientes arranques son inmediatos.
 
+Probado en Windows 11 con Docker Desktop 29.9 (WSL 2) y una RTX 3060 Ti:
+
+- La primera pregunta tarda alrededor de un minuto, porque el modelo se carga en la GPU.
+- Después, cada respuesta tarda entre 2 y 4 s, igual que fuera de Docker.
+
+Cierra el Ollama de Windows antes de levantar el compose para que no se disputen los 8 GB de la GPU.
+
 Para usar la GPU hace falta NVIDIA Container Toolkit. Sin GPU, quita el bloque `deploy` del servicio `ollama`:
 funciona igual, pero más lento. Si ya tienes Ollama instalado en el equipo, el propio
 [`docker-compose.yml`](docker-compose.yml) explica cómo usarlo en lugar del contenedor.
