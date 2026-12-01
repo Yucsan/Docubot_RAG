@@ -1,5 +1,7 @@
 # DocuBot
 
+[English version](README.en.md)
+
 **Asistente RAG que responde preguntas sobre normativa laboral española citando documento y página.**
 Si la respuesta no está en los documentos, lo dice en vez de inventarla. Funciona 100 % en local, con un LLM
 de 9B parámetros en una GPU de consumo de 8 GB.
@@ -27,7 +29,7 @@ de 9B parámetros en una GPU de consumo de 8 GB.
 | Acierto en el conjunto de ajuste (25) | 96 % | 100 % |
 | Rechazo correcto de preguntas sin respuesta | 6/6 | 6/6 |
 | Ataques de inyección que funcionan, con defensas | **0/11** | **0/11** |
-| Latencia por respuesta (RTX 3060 Ti, 8 GB) | 2–5 s | 3–6 s |
+| Latencia en preguntas nuevas: media / máxima (RTX 3060 Ti, 8 GB) | 4,7 s / 10,4 s | 4,0 s / 9,9 s |
 
 El número de referencia es el de las preguntas nunca vistas. El del conjunto de ajuste es optimista porque el
 sistema se ajustó con esas preguntas ([explicación](#preguntas-nuevas-generaliza)).
